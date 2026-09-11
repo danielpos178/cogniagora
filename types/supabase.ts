@@ -14,8 +14,11 @@ export interface Database {
           updated_at: string
           xp: number | null
           streak: number | null
-          role: string | null
+          highest_streak: number | null
+          last_activity_date: string | null
+          role: 'user' | 'teacher' | 'admin' | null
           bio: string | null
+          avatar_url: string | null
         }
         Insert: {
           id: string
@@ -27,8 +30,11 @@ export interface Database {
           updated_at?: string
           xp?: number | null
           streak?: number | null
-          role?: string | null
+          highest_streak?: number | null
+          last_activity_date?: string | null
+          role?: 'user' | 'teacher' | 'admin' | null
           bio?: string | null
+          avatar_url?: string | null
         }
         Update: {
           id?: string
