@@ -161,6 +161,7 @@ export interface Database {
           id?: string
           name: string
           description?: string | null
+          topics?: string[] | null
           created_by: string
           created_at?: string
           updated_at?: string
@@ -171,12 +172,14 @@ export interface Database {
           id?: string
           name?: string
           description?: string | null
+          topics?: string[] | null
           created_by?: string
           created_at?: string
           updated_at?: string
           invite_code?: string
           is_private?: boolean
         }
+        Relationships: []
       }
       group_members: {
         Row: {
