@@ -203,6 +203,7 @@ export interface Database {
           role?: string
           joined_at?: string
         }
+        Relationships: []
       }
       group_activity: {
         Row: {
@@ -232,16 +233,515 @@ export interface Database {
           created_at?: string
           metadata?: Json | null
         }
+        Relationships: []
+      }
+      live_sessions: {
+        Row: {
+          id: string
+          group_id: string
+          title: string
+          description: string | null
+          starts_at: string
+          ends_at: string | null
+          status: string
+          max_participants: number | null
+          created_by: string
+          created_at: string
+          updated_at: string
+        }
+        Insert: {
+          id?: string
+          group_id: string
+          title: string
+          description?: string | null
+          starts_at: string
+          ends_at?: string | null
+          status?: string
+          max_participants?: number | null
+          created_by: string
+          created_at?: string
+          updated_at?: string
+        }
+        Update: {
+          id?: string
+          group_id?: string
+          title?: string
+          description?: string | null
+          starts_at?: string
+          ends_at?: string | null
+          status?: string
+          max_participants?: number | null
+          created_by?: string
+          created_at?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      live_session_participants: {
+        Row: {
+          id: string
+          live_session_id: string
+          user_id: string
+          joined_at: string
+          left_at: string | null
+        }
+        Insert: {
+          id?: string
+          live_session_id: string
+          user_id: string
+          joined_at?: string
+          left_at?: string | null
+        }
+        Update: {
+          id?: string
+          live_session_id?: string
+          user_id?: string
+          joined_at?: string
+          left_at?: string | null
+        }
+        Relationships: []
+      }
+      xp_events: {
+        Row: {
+          id: string
+          user_id: string
+          amount: number
+          source: string
+          source_id: string | null
+          idempotency_key: string
+          metadata: Json | null
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          user_id: string
+          amount: number
+          source: string
+          source_id?: string | null
+          idempotency_key: string
+          metadata?: Json | null
+          created_at?: string
+        }
+        Update: {
+          id?: string
+          user_id?: string
+          amount?: number
+          source?: string
+          source_id?: string | null
+          idempotency_key?: string
+          metadata?: Json | null
+          created_at?: string
+        }
+        Relationships: []
+      }
+      daily_activity: {
+        Row: {
+          user_id: string
+          activity_date: string
+          lessons_completed: number
+          tasks_completed: number
+          goals_completed: number
+          tools_used: number
+          xp_earned: number
+          created_at: string
+          updated_at: string
+        }
+        Insert: {
+          user_id: string
+          activity_date: string
+          lessons_completed?: number
+          tasks_completed?: number
+          goals_completed?: number
+          tools_used?: number
+          xp_earned?: number
+          created_at?: string
+          updated_at?: string
+        }
+        Update: {
+          user_id?: string
+          activity_date?: string
+          lessons_completed?: number
+          tasks_completed?: number
+          goals_completed?: number
+          tools_used?: number
+          xp_earned?: number
+          created_at?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      method_usage: {
+        Row: {
+          id: string
+          user_id: string
+          method: string
+          count: number
+          last_used: string | null
+          created_at: string
+          updated_at: string
+        }
+        Insert: {
+          id?: string
+          user_id: string
+          method: string
+          count?: number
+          last_used?: string | null
+          created_at?: string
+          updated_at?: string
+        }
+        Update: {
+          id?: string
+          user_id?: string
+          method?: string
+          count?: number
+          last_used?: string | null
+          created_at?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      activity_log: {
+        Row: {
+          id: string
+          user_id: string
+          activity_type: string
+          details: Json | null
+          idempotency_key: string | null
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          user_id: string
+          activity_type: string
+          details?: Json | null
+          idempotency_key?: string | null
+          created_at?: string
+        }
+        Update: {
+          id?: string
+          user_id?: string
+          activity_type?: string
+          details?: Json | null
+          idempotency_key?: string | null
+          created_at?: string
+        }
+        Relationships: []
+      }
+      badges: {
+        Row: {
+          id: string
+          name: string
+          description: string | null
+          icon: string | null
+          color: string | null
+          category: string
+          difficulty: string
+          criteria: Json | null
+          xp_reward: number
+          sort_order: number | null
+          is_active: boolean
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          name: string
+          description?: string | null
+          icon?: string | null
+          color?: string | null
+          category: string
+          difficulty: string
+          criteria?: Json | null
+          xp_reward?: number
+          sort_order?: number | null
+          is_active?: boolean
+          created_at?: string
+        }
+        Update: {
+          id?: string
+          name?: string
+          description?: string | null
+          icon?: string | null
+          color?: string | null
+          category?: string
+          difficulty?: string
+          criteria?: Json | null
+          xp_reward?: number
+          sort_order?: number | null
+          is_active?: boolean
+          created_at?: string
+        }
+        Relationships: []
+      }
+      user_badges: {
+        Row: {
+          user_id: string
+          badge_id: string
+          earned_at: string
+        }
+        Insert: {
+          user_id: string
+          badge_id: string
+          earned_at?: string
+        }
+        Update: {
+          user_id?: string
+          badge_id?: string
+          earned_at?: string
+        }
+        Relationships: []
+      }
+      group_posts: {
+        Row: {
+          id: string
+          group_id: string
+          user_id: string
+          content: string
+          likes: number
+          comments: number
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          group_id: string
+          user_id: string
+          content: string
+          likes?: number
+          comments?: number
+          created_at?: string
+        }
+        Update: {
+          id?: string
+          group_id?: string
+          user_id?: string
+          content?: string
+          likes?: number
+          comments?: number
+          created_at?: string
+        }
+        Relationships: []
+      }
+      group_post_likes: {
+        Row: {
+          id: string
+          post_id: string
+          user_id: string
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          post_id: string
+          user_id: string
+          created_at?: string
+        }
+        Update: {
+          id?: string
+          post_id?: string
+          user_id?: string
+          created_at?: string
+        }
+        Relationships: []
+      }
+      group_comments: {
+        Row: {
+          id: string
+          post_id: string
+          parent_id: string | null
+          user_id: string
+          content: string
+          created_at: string
+          updated_at: string
+        }
+        Insert: {
+          id?: string
+          post_id: string
+          parent_id?: string | null
+          user_id: string
+          content: string
+          created_at?: string
+          updated_at?: string
+        }
+        Update: {
+          id?: string
+          post_id?: string
+          parent_id?: string | null
+          user_id?: string
+          content?: string
+          created_at?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      tasks: {
+        Row: {
+          id: string
+          user_id: string
+          title: string
+          description: string | null
+          status: 'todo' | 'in-progress' | 'done'
+          task_priority: 'low' | 'medium' | 'high'
+          due_date: string | null
+          completed_at: string | null
+          xp_awarded_at: string | null
+          created_at: string
+          updated_at: string
+        }
+        Insert: {
+          id?: string
+          user_id: string
+          title: string
+          description?: string | null
+          status?: 'todo' | 'in-progress' | 'done'
+          task_priority?: 'low' | 'medium' | 'high'
+          due_date?: string | null
+          completed_at?: string | null
+          xp_awarded_at?: string | null
+          created_at?: string
+          updated_at?: string
+        }
+        Update: {
+          id?: string
+          user_id?: string
+          title?: string
+          description?: string | null
+          status?: 'todo' | 'in-progress' | 'done'
+          task_priority?: 'low' | 'medium' | 'high'
+          due_date?: string | null
+          completed_at?: string | null
+          xp_awarded_at?: string | null
+          created_at?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      goals: {
+        Row: {
+          id: string
+          user_id: string
+          title: string
+          description: string | null
+          deadline: string | null
+          completed: boolean
+          xp_reward: number
+          completed_at: string | null
+          xp_awarded_at: string | null
+          created_at: string
+          updated_at: string
+        }
+        Insert: {
+          id?: string
+          user_id: string
+          title: string
+          description?: string | null
+          deadline?: string | null
+          completed?: boolean
+          xp_reward?: number
+          completed_at?: string | null
+          xp_awarded_at?: string | null
+          created_at?: string
+          updated_at?: string
+        }
+        Update: {
+          id?: string
+          user_id?: string
+          title?: string
+          description?: string | null
+          deadline?: string | null
+          completed?: boolean
+          xp_reward?: number
+          completed_at?: string | null
+          xp_awarded_at?: string | null
+          created_at?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      journal_entries: {
+        Row: {
+          id: string
+          user_id: string
+          title: string
+          content: string
+          mood: number | null
+          study_method: string | null
+          created_at: string
+          updated_at: string
+        }
+        Insert: {
+          id?: string
+          user_id: string
+          title: string
+          content: string
+          mood?: number | null
+          study_method?: string | null
+          created_at?: string
+          updated_at?: string
+        }
+        Update: {
+          id?: string
+          user_id?: string
+          title?: string
+          content?: string
+          mood?: number | null
+          study_method?: string | null
+          created_at?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      user_settings: {
+        Row: {
+          id: string
+          user_id: string
+          focus_duration: number
+          short_break_duration: number
+          long_break_duration: number
+          created_at: string
+          updated_at: string
+        }
+        Insert: {
+          id?: string
+          user_id: string
+          focus_duration?: number
+          short_break_duration?: number
+          long_break_duration?: number
+          created_at?: string
+          updated_at?: string
+        }
+        Update: {
+          id?: string
+          user_id?: string
+          focus_duration?: number
+          short_break_duration?: number
+          long_break_duration?: number
+          created_at?: string
+          updated_at?: string
+        }
+        Relationships: []
       }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      [functionName: string]: {
+        Args: Record<string, unknown>
+        Returns: unknown
+      }
     }
     Enums: {
       [_ in never]: never
     }
   }
 }
+
+export type Tables<
+  T extends keyof Database["public"]["Tables"] = keyof Database["public"]["Tables"]
+> = Database["public"]["Tables"][T];
+
+export type Views<
+  T extends keyof Database["public"]["Views"] = keyof Database["public"]["Views"]
+> = Database["public"]["Views"][T];
+
+export type Enums<
+  T extends keyof Database["public"]["Enums"] = keyof Database["public"]["Enums"]
+> = Database["public"]["Enums"][T];
