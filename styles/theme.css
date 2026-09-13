@@ -1,0 +1,169 @@
+/*
+ * CogniSpace theme tokens , single source of truth.
+ *
+ * Raw palette: exact OKLCH values for the active color scheme.
+ * Semantic tokens: HSL channel triplets converted from the palette so Tailwind v3
+ * utilities can still compose opacity modifiers (e.g. bg-primary/10).
+ */
+:root {
+  /* Raw palette */
+  --color-regal-navy-50: oklch(95.85% 0.017 242.43);
+  --color-regal-navy-100: oklch(91.59% 0.034 246.80);
+  --color-regal-navy-200: oklch(83.26% 0.068 247.33);
+  --color-regal-navy-300: oklch(75.12% 0.104 248.13);
+  --color-regal-navy-400: oklch(67.58% 0.138 249.08);
+  --color-regal-navy-500: oklch(60.47% 0.169 252.06);
+  --color-regal-navy-600: oklch(51.53% 0.141 251.75);
+  --color-regal-navy-700: oklch(41.89% 0.112 251.74);
+  --color-regal-navy-800: oklch(31.99% 0.080 251.12);
+  --color-regal-navy-900: oklch(21.27% 0.046 249.33);
+  --color-regal-navy-950: oklch(17.74% 0.036 248.34);
+
+  --color-lemon-chiffon-50: oklch(98.07% 0.023 95.96);
+  --color-lemon-chiffon-100: oklch(95.95% 0.045 94.84);
+  --color-lemon-chiffon-200: oklch(92.02% 0.087 95.60);
+  --color-lemon-chiffon-300: oklch(88.55% 0.125 95.87);
+  --color-lemon-chiffon-400: oklch(85.11% 0.153 94.62);
+  --color-lemon-chiffon-500: oklch(81.81% 0.164 92.37);
+  --color-lemon-chiffon-600: oklch(69.42% 0.139 92.42);
+  --color-lemon-chiffon-700: oklch(56.34% 0.112 93.10);
+  --color-lemon-chiffon-800: oklch(42.21% 0.082 93.14);
+  --color-lemon-chiffon-900: oklch(27.13% 0.051 93.89);
+  --color-lemon-chiffon-950: oklch(22.31% 0.041 95.85);
+
+  --color-royal-gold-50: oklch(98.04% 0.024 96.56);
+  --color-royal-gold-100: oklch(96.01% 0.047 93.90);
+  --color-royal-gold-200: oklch(92.15% 0.090 94.55);
+  --color-royal-gold-300: oklch(88.58% 0.128 94.06);
+  --color-royal-gold-400: oklch(85.26% 0.155 92.65);
+  --color-royal-gold-500: oklch(82.10% 0.165 89.94);
+  --color-royal-gold-600: oklch(69.62% 0.140 89.91);
+  --color-royal-gold-700: oklch(56.44% 0.113 90.46);
+  --color-royal-gold-800: oklch(42.43% 0.083 91.44);
+  --color-royal-gold-900: oklch(27.25% 0.052 92.59);
+  --color-royal-gold-950: oklch(22.29% 0.042 96.49);
+
+  --color-sandy-brown-50: oklch(96.70% 0.018 64.94);
+  --color-sandy-brown-100: oklch(93.23% 0.037 63.39);
+  --color-sandy-brown-200: oklch(86.57% 0.073 62.55);
+  --color-sandy-brown-300: oklch(80.26% 0.110 61.23);
+  --color-sandy-brown-400: oklch(74.38% 0.144 58.53);
+  --color-sandy-brown-500: oklch(68.97% 0.169 53.17);
+  --color-sandy-brown-600: oklch(58.65% 0.142 53.53);
+  --color-sandy-brown-700: oklch(47.71% 0.113 54.30);
+  --color-sandy-brown-800: oklch(36.11% 0.082 55.62);
+  --color-sandy-brown-900: oklch(23.66% 0.049 59.34);
+  --color-sandy-brown-950: oklch(19.65% 0.038 62.88);
+
+  --color-tomato-50: oklch(95.19% 0.023 31.10);
+  --color-tomato-100: oklch(90.69% 0.045 31.55);
+  --color-tomato-200: oklch(81.76% 0.098 31.74);
+  --color-tomato-300: oklch(73.83% 0.150 32.66);
+  --color-tomato-400: oklch(67.36% 0.201 33.21);
+  --color-tomato-500: oklch(63.04% 0.235 32.01);
+  --color-tomato-600: oklch(53.50% 0.198 32.16);
+  --color-tomato-700: oklch(43.40% 0.157 32.57);
+  --color-tomato-800: oklch(32.83% 0.116 33.33);
+  --color-tomato-900: oklch(21.33% 0.066 36.29);
+  --color-tomato-950: oklch(17.78% 0.052 39.71);
+
+  /* Semantic tokens , light */
+  --background: 209.23 77.33% 90.00%; /* regal-navy-100 */
+  --foreground: 210.00 77.84% 7.06%; /* regal-navy-950 */
+
+  --card: 207.00 77.52% 94.90%; /* regal-navy-50 */
+  --card-foreground: 210.00 77.84% 7.06%;
+
+  --popover: 207.00 77.52% 94.90%; /* regal-navy-50 */
+  --popover-foreground: 210.00 77.84% 7.06%;
+
+  --primary: 208.86 77.41% 40.01%; /* regal-navy-600 */
+  --primary-foreground: 207.00 77.52% 94.90%; /* regal-navy-50 */
+
+  --secondary: 209.23 77.33% 90.00%; /* regal-navy-100 */
+  --secondary-foreground: 209.23 76.56% 10.00%; /* regal-navy-900 */
+
+  --muted: 209.23 77.33% 90.00%; /* regal-navy-100 */
+  --muted-foreground: 209.19 76.96% 29.96%; /* regal-navy-700 */
+
+  --accent: 46.88 86.49% 50.37%; /* royal-gold-500 */
+  --accent-foreground: 210.00 77.84% 7.06%; /* regal-navy-950 */
+
+  --destructive: 9.96 93.68% 40.07%; /* tomato-600 */
+  --destructive-foreground: 10.00 94.44% 94.92%; /* tomato-50 */
+
+  --border: 209.24 75.98% 79.99%; /* regal-navy-200 */
+  --input: 209.24 75.98% 79.99%; /* regal-navy-200 */
+  --ring: 208.88 77.76% 49.92%; /* regal-navy-500 */
+
+  --chart-1: 208.88 77.76% 49.92%; /* regal-navy-500 */
+  --chart-2: 46.88 86.49% 50.37%; /* royal-gold-500 */
+  --chart-3: 48.06 82.87% 49.97%; /* lemon-chiffon-500 */
+  --chart-4: 27.98 83.62% 49.80%; /* sandy-brown-500 */
+  --chart-5: 9.97 93.59% 50.14%; /* tomato-500 */
+
+  --sidebar-background: 209.23 77.33% 90.00%; /* regal-navy-100 */
+  --sidebar-foreground: 209.23 76.56% 10.00%; /* regal-navy-900 */
+  --sidebar-primary: 208.86 77.41% 40.01%; /* regal-navy-600 */
+  --sidebar-primary-foreground: 207.00 77.52% 94.90%; /* regal-navy-50 */
+  --sidebar-accent: 209.23 77.33% 90.00%; /* regal-navy-100 */
+  --sidebar-accent-foreground: 209.23 76.56% 10.00%; /* regal-navy-900 */
+  --sidebar-border: 209.24 75.98% 79.99%; /* regal-navy-200 */
+  --sidebar-ring: 208.88 77.76% 49.92%; /* regal-navy-500 */
+
+  --radius: 0.5rem;
+
+  /* Decorative / confetti */
+  --confetti-1: var(--color-regal-navy-500);
+  --confetti-2: var(--color-royal-gold-500);
+  --confetti-3: var(--color-lemon-chiffon-400);
+  --confetti-4: var(--color-sandy-brown-500);
+  --confetti-5: var(--color-tomato-500);
+  --confetti-6: var(--color-royal-gold-300);
+}
+
+.dark {
+  /* Semantic tokens , dark */
+  --background: 210.00 77.84% 7.06%; /* regal-navy-950 */
+  --foreground: 207.00 77.52% 94.90%; /* regal-navy-50 */
+
+  --card: 209.23 76.56% 10.00%; /* regal-navy-900 */
+  --card-foreground: 207.00 77.52% 94.90%;
+
+  --popover: 209.23 76.56% 10.00%;
+  --popover-foreground: 207.00 77.52% 94.90%;
+
+  --primary: 208.87 77.21% 60.02%; /* regal-navy-400 */
+  --primary-foreground: 210.00 77.84% 7.06%; /* regal-navy-950 */
+
+  --secondary: 209.29 75.68% 20.04%; /* regal-navy-800 */
+  --secondary-foreground: 209.23 77.33% 90.00%; /* regal-navy-100 */
+
+  --muted: 209.29 75.68% 20.04%; /* regal-navy-800 */
+  --muted-foreground: 209.23 76.80% 70.00%; /* regal-navy-300 */
+
+  --accent: 46.86 87.25% 59.97%; /* royal-gold-400 */
+  --accent-foreground: 210.00 77.84% 7.06%; /* regal-navy-950 */
+
+  --destructive: 10.00 94.02% 60.01%; /* tomato-400 */
+  --destructive-foreground: 10.54 94.75% 7.06%; /* tomato-950 */
+
+  --border: 209.19 76.96% 29.96%; /* regal-navy-700 */
+  --input: 209.19 76.96% 29.96%; /* regal-navy-700 */
+  --ring: 208.87 77.21% 60.02%; /* regal-navy-400 */
+
+  --chart-1: 208.87 77.21% 60.02%; /* regal-navy-400 */
+  --chart-2: 46.86 87.25% 59.97%; /* royal-gold-400 */
+  --chart-3: 48.02 83.47% 59.88%; /* lemon-chiffon-400 */
+  --chart-4: 27.91 83.54% 59.94%; /* sandy-brown-400 */
+  --chart-5: 10.00 94.02% 60.01%; /* tomato-400 */
+
+  --sidebar-background: 209.23 76.56% 10.00%; /* regal-navy-900 */
+  --sidebar-foreground: 207.00 77.52% 94.90%; /* regal-navy-50 */
+  --sidebar-primary: 208.87 77.21% 60.02%; /* regal-navy-400 */
+  --sidebar-primary-foreground: 210.00 77.84% 7.06%; /* regal-navy-950 */
+  --sidebar-accent: 209.29 75.68% 20.04%; /* regal-navy-800 */
+  --sidebar-accent-foreground: 209.23 77.33% 90.00%; /* regal-navy-100 */
+  --sidebar-border: 209.19 76.96% 29.96%; /* regal-navy-700 */
+  --sidebar-ring: 208.87 77.21% 60.02%; /* regal-navy-400 */
+}
