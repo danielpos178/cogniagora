@@ -20,9 +20,7 @@ export async function createClient() {
               cookieStore.set(name, value, options)
             )
           } catch {
-            // The `setAll` method was called from a Server Component.
-            // This can be ignored if you have proxy refreshing
-            // user sessions.
+
           }
         },
       },
@@ -30,11 +28,6 @@ export async function createClient() {
   )
 }
 
-/**
- * Creates a Supabase client with the service role key.
- * Use ONLY in API routes that need to bypass RLS (admin operations).
- * Never use in client components or regular server components.
- */
 export function createAdminClient() {
   return createSupabaseClient<Database>(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
