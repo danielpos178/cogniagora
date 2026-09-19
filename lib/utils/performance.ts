@@ -1,12 +1,12 @@
-// Funcție pentru a măsura performanța paginii
+
 export function measurePagePerformance() {
+  if (process.env.NODE_ENV !== "development") return
   if (typeof window !== "undefined" && "performance" in window) {
     window.addEventListener("load", () => {
-      // Măsurăm timpul de încărcare a paginii
+
       const pageLoadTime = performance.now()
       console.log(`Pagina s-a încărcat în ${Math.round(pageLoadTime)}ms`)
 
-      // Măsurăm metrici de performanță
       setTimeout(() => {
         if ("performance" in window && "getEntriesByType" in performance) {
           const paintMetrics = performance.getEntriesByType("paint")
@@ -35,13 +35,12 @@ export function measurePagePerformance() {
   }
 }
 
-// Funcție pentru a optimiza încărcarea resurselor
 export function optimizeResourceLoading() {
   if (typeof window !== "undefined" && "requestIdleCallback" in window) {
-    // Încărcăm scripturile non-critice în timpul idle
+
     const loadNonCriticalScripts = () => {
-      const nonCriticalScripts = [
-        // Adaugă aici scripturile non-critice
+      const nonCriticalScripts: string[] = [
+
       ]
 
       nonCriticalScripts.forEach((scriptSrc) => {
@@ -52,7 +51,6 @@ export function optimizeResourceLoading() {
       })
     }
 
-    // @ts-ignore - requestIdleCallback nu este în TypeScript standard
     window.requestIdleCallback(loadNonCriticalScripts)
   }
 }
