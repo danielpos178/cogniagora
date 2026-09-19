@@ -139,61 +139,19 @@ export async function getUserStreak(
       return 0
     }
 
-    if (!completedLessons || completedLessons.length === 0) {
-      return 0
-    }
-
-    // Group lessons by date
-    const lessonsByDate = new Map<string, number>()
-    completedLessons.forEach((lesson) => {
-      const date = format(new Date(lesson.completed_at), "yyyy-MM-dd")
-      lessonsByDate.set(date, (lessonsByDate.get(date) || 0) + 1)
-    })
-
-    // Calculate streak
-    let streak = 0
-    let currentDate = new Date()
-
-    // Check if user completed any lesson today
-    const today = format(currentDate, "yyyy-MM-dd")
-    const yesterday = format(subDays(currentDate, 1), "yyyy-MM-dd")
-
-    // Start counting from today or yesterday
-    if (lessonsByDate.has(today)) {
-      streak = 1
-      currentDate = subDays(currentDate, 1)
-    } else if (lessonsByDate.has(yesterday)) {
-      streak = 1
-      currentDate = subDays(currentDate, 2)
-    } else {
-      // No recent activity, streak is 0
-      return 0
-    }
-
-    // Count consecutive days backwards
-    while (true) {
-      const dateStr = format(currentDate, "yyyy-MM-dd")
-      if (lessonsByDate.has(dateStr)) {
-        streak++
-        currentDate = subDays(currentDate, 1)
-      } else {
-        break
-      }
-    }
-
-    return streak
+    return computeCurrentStreak(toValidDates(completedLessons))
   } catch (error) {
     console.error("Error calculating user streak:", error)
     return 0
   }
 }
 
-/**
- * Get user's highest streak ever
- */
-export async function getHighestStreak(supabase: SupabaseClient, userId: string): Promise<number> {
+export async function getHighestStreak(
+  supabase: SupabaseClient<Database>,
+  userId: string,
+): Promise<number> {
   try {
-    // Get all completed lessons ordered by completion date
+
     const { data: completedLessons, error } = await supabase
       .from("lesson_progress")
       .select("completed_at")
