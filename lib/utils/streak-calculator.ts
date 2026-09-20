@@ -190,13 +190,7 @@ export async function getActivityData(
       return {}
     }
 
-    const activityMap: Record<string, number> = {}
-    activities?.forEach((activity) => {
-      const date = format(new Date(activity.completed_at), "yyyy-MM-dd")
-      activityMap[date] = (activityMap[date] || 0) + 1
-    })
-
-    return activityMap
+    return computeActivityMap(toValidDates(activities), days)
   } catch (error) {
     console.error("Error getting activity data:", error)
     return {}
