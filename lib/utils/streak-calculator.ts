@@ -164,56 +164,20 @@ export async function getHighestStreak(
       return 0
     }
 
-    if (!completedLessons || completedLessons.length === 0) {
-      return 0
-    }
-
-    // Group lessons by date
-    const lessonsByDate = new Set<string>()
-    completedLessons.forEach((lesson) => {
-      const date = format(new Date(lesson.completed_at), "yyyy-MM-dd")
-      lessonsByDate.add(date)
-    })
-
-    // Convert to sorted array of dates
-    const sortedDates = Array.from(lessonsByDate).sort()
-
-    // Calculate highest streak
-    let maxStreak = 1
-    let currentStreak = 1
-
-    for (let i = 1; i < sortedDates.length; i++) {
-      const prevDate = new Date(sortedDates[i - 1])
-      const currentDate = new Date(sortedDates[i])
-      const daysDiff = differenceInDays(currentDate, prevDate)
-
-      if (daysDiff === 1) {
-        // Consecutive day
-        currentStreak++
-        maxStreak = Math.max(maxStreak, currentStreak)
-      } else {
-        // Break in streak
-        currentStreak = 1
-      }
-    }
-
-    return maxStreak
+    return computeHighestStreak(toValidDates(completedLessons))
   } catch (error) {
     console.error("Error calculating highest streak:", error)
     return 0
   }
 }
 
-/**
- * Get activity data for a specific number of days
- */
 export async function getActivityData(
-  supabase: SupabaseClient,
+  supabase: SupabaseClient<Database>,
   userId: string,
   days: number,
 ): Promise<Record<string, number>> {
   try {
-    const startDate = subDays(new Date(), days - 1)
+    const startDate = subDaysUTC(new Date(), days - 1)
     const { data: activities, error } = await supabase
       .from("lesson_progress")
       .select("completed_at")
