@@ -97,9 +97,12 @@ const SelectContent = React.forwardRef<
       >
         {children}
       </SelectPrimitive.Viewport>
+
       <SelectScrollDownButton />
     </SelectPrimitive.Content>
+
   </SelectPrimitive.Portal>
+
 ))
 SelectContent.displayName = SelectPrimitive.Content.displayName
 
