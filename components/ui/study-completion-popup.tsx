@@ -29,7 +29,7 @@ export function StudyCompletionPopup({ open, onOpenChange, methodName }: StudyCo
 
   const handleGoToAgenda = () => {
     onOpenChange(false)
-    router.push("/agenda")
+    router.push("/unelte")
   }
 
   return (
@@ -37,9 +37,12 @@ export function StudyCompletionPopup({ open, onOpenChange, methodName }: StudyCo
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle className="text-center">Felicitări!</DialogTitle>
+
           <DialogDescription className="text-center">
             Ai finalizat cu succes o sesiune de studiu folosind <span className="font-medium">{methodName}</span>
+
           </DialogDescription>
+
         </DialogHeader>
 
         <div className="flex flex-col items-center py-4">
@@ -47,9 +50,9 @@ export function StudyCompletionPopup({ open, onOpenChange, methodName }: StudyCo
             initial={{ scale: 0.8, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
             transition={{ duration: 0.5 }}
-            className="w-16 h-16 rounded-full bg-green-100 dark:bg-green-900 flex items-center justify-center mb-4"
+            className="w-16 h-16 rounded-full bg-royal-gold-100 dark:bg-royal-gold-900 flex items-center justify-center mb-4"
           >
-            <CheckCircle className="h-8 w-8 text-green-600 dark:text-green-400" />
+            <CheckCircle className="h-8 w-8 text-royal-gold-700 dark:text-royal-gold-400" />
           </motion.div>
 
           <p className="text-center text-muted-foreground mb-4">
