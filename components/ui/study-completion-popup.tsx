@@ -64,11 +64,14 @@ export function StudyCompletionPopup({ open, onOpenChange, methodName }: StudyCo
               <PenLine className="mr-2 h-4 w-4" />
               Adaugă în Agenda ta
             </Button>
+
             <Button variant="outline" onClick={() => onOpenChange(false)}>
               <BookOpen className="mr-2 h-4 w-4" />
               Continuă să înveți
             </Button>
+
           </div>
+
         </div>
 
         {showConfetti && (
@@ -96,15 +99,18 @@ export function StudyCompletionPopup({ open, onOpenChange, methodName }: StudyCo
                 style={{
                   width: `${5 + Math.random() * 10}px`,
                   height: `${5 + Math.random() * 10}px`,
-                  backgroundColor: ["#FF5733", "#33FF57", "#3357FF", "#FF33A8", "#33FFF5", "#F5FF33"][
+                  backgroundColor: ["var(--confetti-1)", "var(--confetti-2)", "var(--confetti-3)", "var(--confetti-4)", "var(--confetti-5)", "var(--confetti-6)"][
                     Math.floor(Math.random() * 6)
                   ],
                 }}
               />
             ))}
           </div>
+
         )}
       </DialogContent>
+
     </Dialog>
+
   )
 }
