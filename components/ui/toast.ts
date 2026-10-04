@@ -8,8 +8,7 @@ import {
   ToastTitle,
   ToastViewport,
 } from "@/components/ui/toast/toast"
-import { useToast as useToastHook } from "@/components/ui/toast/use-toast"
-import { toast as toastFunction } from "@/components/ui/toast/use-toast"
+import { useToast, toast } from "@/components/ui/use-toast"
 
 export {
   Toast,
@@ -18,8 +17,8 @@ export {
   ToastProvider,
   ToastTitle,
   ToastViewport,
-  useToastHook as useToast,
-  toastFunction as toast,
+  useToast,
+  toast,
 }
 
 export type { ToastProps, ToastActionElement } from "@/components/ui/toast/toast"
