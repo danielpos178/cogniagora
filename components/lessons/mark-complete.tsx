@@ -40,53 +40,20 @@ export function MarkLessonComplete({ lessonId, isCompleted, onComplete }: MarkLe
         return
       }
 
-      // Update user XP
-      const { data: profileData, error: profileError } = await supabase
-        .from("profiles")
-        .select("xp")
-        .eq("id", userId)
-        .single()
-
-      if (!profileError && profileData) {
-        const newXp = (profileData.xp || 0) + xpReward
-
-        const { error: updateError } = await supabase.from("profiles").update({ xp: newXp }).eq("id", userId)
-
-        if (updateError) {
-          console.error("Error updating XP:", updateError)
-        }
-      }
-
-      // Log the activity with lesson_id and lesson_title
-      try {
-        await supabase.from("activity_log").insert({
-          user_id: userId,
-          activity_type: "lesson_completion",
-          details: {
-            lesson_id: lessonId,
-            lesson_title: lessonTitle,
-            xp_earned: xpReward,
-            xp_reward: xpReward,
-          },
-        })
-      } catch (logError) {
-        console.error("Error logging activity:", logError)
-        // Don't fail the whole operation if logging fails
-      }
-
-      // Update local state to show completed status immediately
       setCompleted(true)
 
+      const rpcData = (data ?? {}) as { already_completed?: boolean; xp_awarded?: number }
       toast({
-        title: "Felicitări! 🎉",
-        description: `Ai finalizat lecția și ai câștigat ${xpReward} XP!`,
+        title: rpcData.already_completed ? "Lecția era deja finalizată" : "Felicitări!",
+        description: rpcData.already_completed
+          ? "Progresul tău a fost păstrat."
+          : `Ai câștigat ${rpcData.xp_awarded} XP!`,
       })
 
       if (onComplete) {
         onComplete()
       }
 
-      // Refresh the page to update all completion states
       router.refresh()
     } catch (error) {
       console.error("Error completing lesson:", error)
