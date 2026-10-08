@@ -26,36 +26,12 @@ export function MarkLessonComplete({ lessonId, isCompleted, onComplete }: MarkLe
 
     setLoading(true)
     try {
-      // First, get the lesson details including xp_reward
-      const { data: lessonData, error: lessonError } = await supabase
-        .from("lessons")
-        .select("title, xp_reward")
-        .eq("id", lessonId)
-        .single()
-
-      if (lessonError) {
-        console.error("Error fetching lesson:", lessonError)
-        toast({
-          title: "Eroare",
-          description: "Nu am putut obține detaliile lecției.",
-          variant: "destructive",
-        })
-        return
-      }
-
-      const xpReward = lessonData?.xp_reward || 50 // Default to 50 if not set
-      const lessonTitle = lessonData?.title || "Lecție necunoscută"
-
-      // Mark lesson as completed
-      const { error: progressError } = await supabase.from("lesson_progress").upsert({
-        user_id: userId,
-        lesson_id: lessonId,
-        completed: true,
-        completed_at: new Date().toISOString(),
+      const { data, error } = await supabase.rpc("complete_lesson", {
+        p_lesson_id: lessonId,
       })
 
-      if (progressError) {
-        console.error("Error marking lesson complete:", progressError)
+      if (error) {
+        console.error("Error completing lesson:", error)
         toast({
           title: "Eroare",
           description: "Nu am putut marca lecția ca finalizată.",
