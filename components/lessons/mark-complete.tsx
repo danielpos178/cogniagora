@@ -1,24 +1,23 @@
 "use client"
 
-import { useState } from "react"
+import { useState, useMemo } from "react"
 import { Button } from "@/components/ui/button"
 import { CheckCircle, Loader2 } from "lucide-react"
 import { createClient } from "@/lib/supabase/client"
-import { useToast } from "@/hooks/use-toast"
+import { useToast } from "@/components/ui/use-toast"
 import { motion } from "framer-motion"
 import { useRouter } from "next/navigation"
 
 interface MarkLessonCompleteProps {
   lessonId: string
-  userId: string
   isCompleted: boolean
   onComplete?: () => void
 }
 
-export function MarkLessonComplete({ lessonId, userId, isCompleted, onComplete }: MarkLessonCompleteProps) {
+export function MarkLessonComplete({ lessonId, isCompleted, onComplete }: MarkLessonCompleteProps) {
   const [loading, setLoading] = useState(false)
   const [completed, setCompleted] = useState(isCompleted)
-  const supabase = createClient()
+  const supabase = useMemo(() => createClient(), [])
   const { toast } = useToast()
   const router = useRouter()
 
