@@ -98,12 +98,15 @@ export function MarkLessonComplete({ lessonId, isCompleted, onComplete }: MarkLe
           <Loader2 className="h-4 w-4 mr-2 animate-spin" />
           Se salvează...
         </>
+
       ) : (
         <>
           <CheckCircle className="h-4 w-4 mr-2" />
           Marchează ca finalizat
         </>
+
       )}
     </Button>
+
   )
 }
