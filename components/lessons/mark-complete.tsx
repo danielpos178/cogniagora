@@ -77,17 +77,18 @@ export function MarkLessonComplete({ lessonId, isCompleted, onComplete }: MarkLe
           stiffness: 260,
           damping: 20,
         }}
-        className="flex items-center gap-2 text-green-600 text-sm font-medium bg-green-50 dark:bg-green-950/20 px-4 py-2 rounded-lg border border-green-200 dark:border-green-800"
+        className="flex items-center gap-2 text-royal-gold-800 dark:text-royal-gold-300 text-sm font-medium bg-royal-gold-50 dark:bg-royal-gold-950 px-4 py-2 rounded-lg border border-royal-gold-200 dark:border-royal-gold-800"
       >
         <CheckCircle className="h-4 w-4" />
         Lecție finalizată
       </motion.div>
+
     )
   }
 
   return (
     <Button
-      onClick={handleMarkComplete}
+      onClick={() => void handleMarkComplete()}
       disabled={loading}
       size="sm"
       className="bg-primary hover:bg-primary/90 text-primary-foreground"
