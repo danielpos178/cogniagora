@@ -49,105 +49,70 @@ export function BadgeUnlockPopup({
 }: BadgeUnlockPopupProps) {
   const [badge, setBadge] = useState<BadgeInfo | null>(propsBadge || null)
   const [copied, setCopied] = useState(false)
-  const supabase = createClient()
+  const supabase = useMemo(() => createClient(), [])
 
-  // Determine if the dialog should be open
+  const ICON_MAP: Record<string, React.ReactNode> = {
+    Award: <Award className="h-6 w-6" />,
+    Star: <Star className="h-6 w-6" />,
+    Share2: <Share2 className="h-6 w-6" />,
+    MessageSquare: <MessageSquare className="h-6 w-6" />,
+    Users: <Users className="h-6 w-6" />,
+    Briefcase: <Briefcase className="h-6 w-6" />,
+    Copy: <Copy className="h-6 w-6" />,
+    Check: <Check className="h-6 w-6" />,
+  }
+
   const dialogOpen = open !== undefined ? open : isOpen !== undefined ? isOpen : false
 
-  // Handle dialog close
   const handleOpenChange = (newOpen: boolean) => {
     if (onOpenChange) onOpenChange(newOpen)
     if (!newOpen && onClose) onClose()
   }
 
   useEffect(() => {
-    // If we have a badge from props, use it
+
     if (propsBadge) {
       setBadge(propsBadge)
       return
     }
 
-    // If we have a badgeId, fetch or create the badge info
     if (badgeId && dialogOpen) {
-      // First try to fetch from database
+
       const fetchBadge = async () => {
-        const { data } = (await supabase.from("badges").select("*").eq("id", badgeId).single()) as { data: any }
+        const { data } = await supabase
+          .from("badges")
+          .select("id, name, description, color, icon")
+          .eq("id", badgeId)
+          .single()
 
         if (data) {
           setBadge({
             id: data.id,
             name: data.name,
-            description: data.description,
+            description: data.description ?? "",
             color: data.color || "bg-primary",
-            icon: <Award className="h-6 w-6" />,
-            shareText: `Am deblocat insigna "${data.name}" în aplicația de învățare! ${data.xp_reward || 0} XP câștigați! 🎉`,
-            xp_reward: data.xp_reward,
+            icon: data.icon || "Award",
           })
         } else {
-          // Fallback to hardcoded badges
-          setBadge(getBadgeInfo(badgeId))
+          setBadge(null)
         }
       }
 
-      fetchBadge()
+      void fetchBadge()
 
-      // Trigger confetti when the dialog opens
-      confetti({
+      void confetti({
         particleCount: 100,
         spread: 70,
         origin: { y: 0.6 },
+        colors: ["#1c83e2", "#eebe13", "#eecc43", "#e97815", "#f73009"],
       })
     }
   }, [badgeId, dialogOpen, propsBadge, supabase])
 
-  const getBadgeInfo = (id: string): BadgeInfo => {
-    // This would ideally come from a database or a more comprehensive mapping
-    const badges: Record<string, BadgeInfo> = {
-      first_lesson: {
-        id: "first_lesson",
-        name: "Prima lecție",
-        description: "Ai finalizat prima ta lecție",
-        color: "bg-green-500",
-        icon: <Award className="h-6 w-6" />,
-        shareText: "Tocmai am finalizat prima mea lecție pe NeuroLearn! 🎓 #NeuroLearn #ÎnvățarePersonalizată",
-      },
-      pomodoro_master: {
-        id: "pomodoro_master",
-        name: "Maestru Pomodoro",
-        description: "Ai folosit tehnica Pomodoro de 10 ori",
-        color: "bg-red-400",
-        icon: <Award className="h-6 w-6" />,
-        shareText:
-          "Am devenit Maestru Pomodoro pe NeuroLearn după 10 sesiuni de studiu eficiente! ⏱️ #NeuroLearn #Pomodoro",
-      },
-      task_master: {
-        id: "task_master",
-        name: "Organizator Eficient",
-        description: "Ai finalizat 10 sarcini",
-        color: "bg-blue-500",
-        icon: <Award className="h-6 w-6" />,
-        shareText:
-          "Am primit insigna de Organizator Eficient pe NeuroLearn după ce am finalizat 10 sarcini! ✅ #NeuroLearn #Productivitate",
-      },
-      // Add more badges as needed
-    }
-
-    return (
-      badges[id] || {
-        id,
-        name: "Insignă nouă",
-        description: "Ai deblocat o nouă insignă!",
-        color: "bg-accent",
-        icon: <Star className="h-6 w-6" />,
-        shareText: "Am deblocat o nouă insignă pe NeuroLearn! 🏆 #NeuroLearn",
-      }
-    )
-  }
-
   const handleShare = (platform: "twitter" | "facebook" | "linkedin") => {
     if (!badge) return
 
-    const text = encodeURIComponent(badge.shareText)
+    const text = encodeURIComponent(`Am deblocat insigna "${badge.name}"! ${badge.description || ''} #CogniSpace`)
     const url = encodeURIComponent(window.location.origin)
 
     let shareUrl = ""
