@@ -24,13 +24,13 @@ interface BadgeInfo {
   name: string
   description: string
   color: string
-  icon: React.ReactNode
-  shareText: string
+
+  icon: string
   xp_reward?: number
 }
 
 interface BadgeUnlockPopupProps {
-  // Support both the old and new API
+
   badgeId?: string
   badge?: BadgeInfo | null
   open?: boolean
