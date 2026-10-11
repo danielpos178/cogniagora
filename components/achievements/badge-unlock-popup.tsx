@@ -156,9 +156,11 @@ export function BadgeUnlockPopup({
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle className="text-center text-2xl">Insignă deblocată!</DialogTitle>
+
           <DialogDescription className="text-center">
             Felicitări! Ai deblocat o nouă insignă pentru progresul tău.
           </DialogDescription>
+
         </DialogHeader>
 
         <div className="flex flex-col items-center py-6">
