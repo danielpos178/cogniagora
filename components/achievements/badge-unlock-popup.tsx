@@ -174,7 +174,7 @@ export function BadgeUnlockPopup({
             }}
             className={`w-24 h-24 rounded-full ${badge.color} flex items-center justify-center mb-4`}
           >
-            {badge.icon}
+            {ICON_MAP[badge.icon] || <Award className="h-6 w-6" />}
           </motion.div>
 
           <motion.div
