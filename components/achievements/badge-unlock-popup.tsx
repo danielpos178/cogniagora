@@ -149,7 +149,6 @@ export function BadgeUnlockPopup({
     )
   }
 
-  // Don't render anything if we don't have a badge
   if (!badge) return null
 
   return (
