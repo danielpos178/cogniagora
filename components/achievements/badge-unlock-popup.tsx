@@ -204,31 +204,47 @@ export function BadgeUnlockPopup({
                 <Share2 className="mr-2 h-4 w-4" />
                 Distribuie
               </Button>
+
             </DropdownMenuTrigger>
+
             <DropdownMenuContent>
               <DropdownMenuItem onClick={() => handleShare("twitter")}>
                 <MessageSquare className="mr-2 h-4 w-4" />
                 <span>Twitter</span>
+
               </DropdownMenuItem>
+
               <DropdownMenuItem onClick={() => handleShare("facebook")}>
                 <Users className="mr-2 h-4 w-4" />
                 <span>Facebook</span>
+
               </DropdownMenuItem>
+
               <DropdownMenuItem onClick={() => handleShare("linkedin")}>
                 <Briefcase className="mr-2 h-4 w-4" />
                 <span>LinkedIn</span>
+
               </DropdownMenuItem>
+
               <DropdownMenuItem onClick={copyToClipboard}>
                 {copied ? <Check className="mr-2 h-4 w-4" /> : <Copy className="mr-2 h-4 w-4" />}
                 <span>Copiază text</span>
+
               </DropdownMenuItem>
+
             </DropdownMenuContent>
+
           </DropdownMenu>
+
           <Button onClick={() => handleOpenChange(false)} className="w-full sm:w-auto">
             Continuă
           </Button>
+
         </DialogFooter>
+
       </DialogContent>
+
     </Dialog>
+
   )
 }
