@@ -184,13 +184,17 @@ export function BadgeUnlockPopup({
             className="text-center"
           >
             <h3 className="text-xl font-bold mb-2">{badge.name}</h3>
+
             <p className="text-muted-foreground">{badge.description}</p>
+
             {badge.xp_reward && (
               <div className="mt-2 inline-block bg-primary/10 text-primary font-medium rounded-full px-3 py-1">
                 +{badge.xp_reward} XP
               </div>
+
             )}
           </motion.div>
+
         </div>
 
         <DialogFooter className="flex flex-col sm:flex-row gap-2">
