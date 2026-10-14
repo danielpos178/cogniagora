@@ -1,66 +1,46 @@
-"use client"
+import { LayoutDashboard } from "lucide-react"
+import { Badge } from "@/components/ui/badge"
 
-import { useState, useEffect } from "react"
-import { Bell } from "lucide-react"
-import { Button } from "@/components/ui/button"
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
-import { createClient } from "@/lib/supabase/client"
+const LEARNING_STYLE_LABELS: Record<string, string> = {
+  visual: "Vizual",
+  auditiv: "Auditiv",
+  kinestezic: "Kinestezic",
+  "citire/scriere": "Citire/Scriere",
+}
 
-export function DashboardHeader() {
-  const [userName, setUserName] = useState("")
-  const [loading, setLoading] = useState(true)
-  const supabase = createClient()
+interface DashboardHeaderProps {
+  userName?: string
+  learningStyle?: string | null
+}
 
-  useEffect(() => {
-    async function getUserProfile() {
-      const {
-        data: { user },
-      } = await supabase.auth.getUser()
-
-      if (user) {
-        const { data: profile } = await supabase.from("profiles").select("full_name").eq("id", user.id).single()
-
-        if (profile?.full_name) {
-          setUserName(profile.full_name)
-        } else {
-          setUserName(user.email?.split("@")[0] || "Utilizator")
-        }
-      }
-
-      setLoading(false)
-    }
-
-    getUserProfile()
-  }, [supabase])
-
-  const initials = userName
-    .split(" ")
-    .map((n) => n[0])
-    .join("")
+export function DashboardHeader({ userName, learningStyle }: DashboardHeaderProps) {
+  const styleLabel = learningStyle ? LEARNING_STYLE_LABELS[learningStyle] : null
 
   return (
-    <header className="flex flex-col gap-6">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-3xl font-bold">Dashboard</h1>
-          <p className="text-muted-foreground">Bine ai venit, {loading ? "..." : userName}!</p>
-        </div>
+    <header className="mb-8">
+      <div className="flex flex-wrap items-center gap-3 mb-2">
+        <LayoutDashboard className="h-6 w-6 shrink-0 text-foreground/50" aria-hidden />
+        <h1 className="text-3xl font-bold tracking-tight">
+          Bine ai venit, <span className="text-primary">{userName || "Utilizator"}</span>!
 
-        <div className="flex items-center gap-2">
-          <Button variant="ghost" size="icon" className="relative">
-            <Bell className="h-5 w-5" />
-            <span className="absolute top-1 right-1 h-2 w-2 bg-red-500 rounded-full"></span>
-            <span className="sr-only">Notifications</span>
-          </Button>
+        </h1>
 
-          <div className="flex items-center gap-2">
-            <Avatar>
-              <AvatarImage src="/placeholder.svg?height=32&width=32" alt={userName} />
-              <AvatarFallback>{initials}</AvatarFallback>
-            </Avatar>
-          </div>
-        </div>
+        {styleLabel && (
+          <Badge
+            variant="outline"
+            className="text-xs border-transparent bg-muted/60 text-muted-foreground"
+          >
+            Stil de învățare: {styleLabel}
+          </Badge>
+
+        )}
       </div>
+
+      <p className="text-foreground/70">
+        Evoluează în stilul tău de învățare. Iată progresul tău de astăzi.
+      </p>
+
     </header>
+
   )
 }
