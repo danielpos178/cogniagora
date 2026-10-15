@@ -1,128 +1,142 @@
-"use client"
-
-import { Activity, BookOpen, CheckCircle, Clock } from "lucide-react"
+import Link from "next/link"
+import { Activity, BookOpen, CheckCircle, Target, Award, Clock, PenLine } from "lucide-react"
+import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { formatDistanceToNow } from "date-fns"
 import { ro } from "date-fns/locale"
-import { motion } from "framer-motion"
 
-interface LessonProgress {
+export interface ActivityItem {
   id: string
-  user_id: string
-  lesson_id: string
-  completed: boolean
-  completed_at: string | null
+  activity_type: string
   created_at: string
-  lessons: {
-    id: string
-    title: string
-    description: string
-    content_path: string
-    duration: number
-    level: string
-    learning_style: string
-  }
+  title: string
+  subtitle: string
+  xp: number
 }
 
 interface RecentActivityProps {
-  activities: LessonProgress[] | null
-  userLearningStyle: string | null
+  activities: ActivityItem[] | null
 }
 
-export function RecentActivity({ activities, userLearningStyle }: RecentActivityProps) {
-  // Filter activities to only show those matching the user's learning style
-  const filteredActivities =
-    activities?.filter(
-      (activity) => activity.lessons.learning_style === userLearningStyle || activity.lessons.learning_style === "all",
-    ) || []
+const getActivityIcon = (activityType: string) => {
+  switch (activityType) {
+    case "lesson_completion":
+      return <BookOpen className="h-4 w-4" aria-hidden />
+    case "task_completion":
+      return <CheckCircle className="h-4 w-4" aria-hidden />
+    case "goal_completion":
+      return <Target className="h-4 w-4" aria-hidden />
+    case "badge_earned":
+      return <Award className="h-4 w-4" aria-hidden />
+    case "journal_entry":
+      return <PenLine className="h-4 w-4" aria-hidden />
+    default:
+      return <Activity className="h-4 w-4" aria-hidden />
+  }
+}
 
-  if (!filteredActivities || filteredActivities.length === 0) {
+const getIconChipClass = (activityType: string) => {
+  switch (activityType) {
+    case "lesson_completion":
+      return "bg-regal-navy-100 dark:bg-regal-navy-900 text-regal-navy-600 dark:text-regal-navy-300"
+    case "task_completion":
+      return "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
+    case "badge_earned":
+      return "bg-royal-gold-100 dark:bg-royal-gold-900 text-royal-gold-700 dark:text-royal-gold-300"
+    default:
+      return "bg-muted text-muted-foreground"
+  }
+}
+
+export function RecentActivity({ activities }: RecentActivityProps) {
+  const items = activities || []
+
+  if (items.length === 0) {
     return (
-      <Card className="border-2 dark:border-zinc-800">
+      <Card className="border border-border/60 shadow-sm">
         <CardHeader className="pb-3">
           <CardTitle className="flex items-center gap-2">
-            <Activity className="h-5 w-5" />
-            Lecții recente
+            <Activity className="h-5 w-5" aria-hidden />
+            Activitate recentă
           </CardTitle>
+
         </CardHeader>
-        <CardContent>
-          <p className="text-center text-muted-foreground py-8">Nu ai nicio lecție recentă. Începe să înveți!</p>
+
+        <CardContent className="p-8 text-center">
+          <p className="text-muted-foreground">
+            Nu ai nicio activitate recentă. Începe să înveți!
+          </p>
+
+          <Button asChild className="mt-4">
+            <Link href="/lectii">Începe o lecție</Link>
+
+          </Button>
+
         </CardContent>
+
       </Card>
+
     )
   }
 
   return (
-    <Card className="border-2 dark:border-zinc-800">
+    <Card className="border border-border/60 shadow-sm overflow-hidden">
       <CardHeader className="pb-3">
         <CardTitle className="flex items-center gap-2">
-          <Activity className="h-5 w-5" />
-          Lecții recente
+          <Activity className="h-5 w-5" aria-hidden />
+          Activitate recentă
         </CardTitle>
+
       </CardHeader>
-      <CardContent>
-        <div className="space-y-4">
-          {filteredActivities.slice(0, 4).map((activity, index) => (
-            <motion.div
+
+      <CardContent className="p-0">
+        <div>
+          {items.map((activity) => (
+            <div
               key={activity.id}
-              className="flex items-start gap-4"
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.3, delay: index * 0.1 }}
+              className="flex items-center justify-between gap-3 border-b border-border p-4 last:border-0 sm:p-6"
             >
-              <div className="mt-1 h-8 w-8 rounded-full bg-muted flex items-center justify-center">
-                <BookOpen className="h-4 w-4" />
-              </div>
-
-              <div className="flex-1 space-y-1">
-                <div className="flex items-center justify-between">
-                  <div className="flex flex-col">
-                    {activity.completed ? (
-                      <>
-                        <p className="text-sm text-muted-foreground">Lecție finalizată:</p>
-                        <p className="font-medium">{activity.lessons.title}</p>
-                      </>
-                    ) : (
-                      <p className="font-medium">{activity.lessons.title}</p>
-                    )}
-                  </div>
-                  <span className="text-xs text-muted-foreground">
-                    {activity.completed_at
-                      ? formatDistanceToNow(new Date(activity.completed_at), { addSuffix: true, locale: ro })
-                      : formatDistanceToNow(new Date(activity.created_at), { addSuffix: true, locale: ro })}
-                  </span>
+              <div className="flex items-center gap-4 min-w-0">
+                <div
+                  className={`h-9 w-9 shrink-0 rounded-full flex items-center justify-center ${getIconChipClass(activity.activity_type)}`}
+                >
+                  {getActivityIcon(activity.activity_type)}
                 </div>
 
-                <div className="flex items-center gap-4">
-                  {activity.completed && (
-                    <div className="flex items-center gap-1">
-                      <CheckCircle className="h-3 w-3 text-green-500" />
-                      <span className="text-xs">Finalizat</span>
-                    </div>
-                  )}
+                <div className="min-w-0">
+                  <p className="text-xs text-muted-foreground">{activity.subtitle}</p>
 
-                  <div className="flex items-center gap-1">
-                    <Clock className="h-3 w-3 text-blue-500" />
-                    <span className="text-xs">{activity.lessons.duration} min</span>
-                  </div>
+                  <p className="font-medium truncate">{activity.title}</p>
 
-                  <div className="flex items-center gap-1">
-                    <span className="text-xs px-1.5 py-0.5 rounded bg-primary/10 text-primary">
-                      {activity.lessons.learning_style === "visual"
-                        ? "Vizual"
-                        : activity.lessons.learning_style === "auditory"
-                          ? "Auditiv"
-                          : activity.lessons.learning_style === "kinesthetic"
-                            ? "Kinestezic"
-                            : "Universal"}
+                  {activity.xp > 0 && (
+                    <span className="text-xs font-medium text-primary tabular-nums">
+                      +{activity.xp} XP
                     </span>
-                  </div>
+
+                  )}
                 </div>
+
               </div>
-            </motion.div>
+
+              <div className="flex items-center gap-2 text-xs text-muted-foreground shrink-0">
+                <Clock className="h-3 w-3" aria-hidden />
+                <span>
+                  {formatDistanceToNow(new Date(activity.created_at), {
+                    addSuffix: true,
+                    locale: ro,
+                  })}
+                </span>
+
+              </div>
+
+            </div>
+
           ))}
         </div>
+
       </CardContent>
+
     </Card>
+
   )
 }
