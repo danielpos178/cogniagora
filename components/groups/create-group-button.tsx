@@ -17,24 +17,38 @@ import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
 import { Switch } from "@/components/ui/switch"
 import { useToast } from "@/components/ui/use-toast"
-import { createClient } from "@/lib/supabase/client"
+import { parseTopicsInput } from "@/lib/group-topics"
 import { useRouter } from "next/navigation"
-import { Plus } from "lucide-react"
+import { Loader2, Plus } from "lucide-react"
+
+const NAME_MAX = 120
+const DESCRIPTION_MAX = 1000
 
 export function CreateGroupButton() {
   const [open, setOpen] = useState(false)
   const [name, setName] = useState("")
   const [description, setDescription] = useState("")
+  const [topics, setTopics] = useState("")
   const [isPrivate, setIsPrivate] = useState(true)
   const [isLoading, setIsLoading] = useState(false)
   const { toast } = useToast()
   const router = useRouter()
-  const supabase = createClient()
+
+  const uid = useId().replace(/:/g, "")
+
+  const resetForm = () => {
+    setName("")
+    setDescription("")
+    setTopics("")
+    setIsPrivate(true)
+  }
 
   const handleCreateGroup = async (e: React.FormEvent) => {
     e.preventDefault()
+    if (isLoading) return
 
-    if (!name.trim()) {
+    const trimmedName = name.trim()
+    if (!trimmedName) {
       toast({
         title: "Eroare",
         description: "Numele grupului este obligatoriu.",
