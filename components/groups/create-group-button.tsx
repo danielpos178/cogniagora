@@ -60,52 +60,46 @@ export function CreateGroupButton() {
     setIsLoading(true)
 
     try {
-      const {
-        data: { user },
-      } = await supabase.auth.getUser()
 
-      if (!user) {
-        toast({
-          title: "Eroare",
-          description: "Trebuie să fii autentificat pentru a crea un grup.",
-          variant: "destructive",
-        })
-        return
+      const response = await fetch("/api/groups", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: trimmedName,
+          description: description.trim() || null,
+          isPrivate,
+          topics: parseTopicsInput(topics),
+        }),
+      })
+
+      const data = (await response.json().catch(() => ({}))) as {
+        group?: { id?: string }
+        error?: string
+      }
+      if (!response.ok) {
+        throw new Error(data.error || "Nu s-a putut crea grupul.")
       }
 
-      // Generăm un cod de invitație aleatoriu
-      const inviteCode = Math.random().toString(36).substring(2, 10).toUpperCase()
-
-      // Creăm grupul
-      const { data: group, error } = await supabase
-        .from("groups")
-        .insert({
-          name,
-          description,
-          is_private: isPrivate,
-          invite_code: inviteCode,
-          created_by: user.id,
-        })
-        .select()
-        .single()
-
-      if (error) {
-        throw new Error(error.message)
-      }
+      const groupId = data.group?.id
 
       toast({
         title: "Succes!",
         description: "Grupul a fost creat cu succes.",
       })
 
+      resetForm()
       setOpen(false)
-      router.refresh()
-      router.push(`/grupuri/${group.id}`)
-    } catch (error: any) {
+      if (groupId) {
+        router.push(`/grupuri/${groupId}`)
+      } else {
+        router.refresh()
+      }
+    } catch (error: unknown) {
       console.error("Error creating group:", error)
       toast({
         title: "Eroare",
-        description: error.message || "A apărut o eroare la crearea grupului.",
+        description:
+          error instanceof Error ? error.message : "A apărut o eroare la crearea grupului.",
         variant: "destructive",
       })
     } finally {
