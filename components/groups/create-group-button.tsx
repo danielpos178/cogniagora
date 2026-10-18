@@ -110,6 +110,7 @@ export function CreateGroupButton() {
   return (
     <>
       <Button
+        size="sm"
         onClick={() => setOpen(true)}
         className="bg-accent hover:bg-accent/90 text-accent-foreground transition-all"
       >
