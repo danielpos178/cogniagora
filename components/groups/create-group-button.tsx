@@ -118,60 +118,135 @@ export function CreateGroupButton() {
         Creează grup
       </Button>
 
-      <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Creează un grup nou</DialogTitle>
-            <DialogDescription>
-              Creează un grup pentru a învăța împreună cu prietenii și a urmări progresul vostru.
-            </DialogDescription>
-          </DialogHeader>
+      <Dialog
+        open={open}
+        onOpenChange={(next) => {
+          if (isLoading) return
+          setOpen(next)
+          if (!next) resetForm()
+        }}
+      >
+        <DialogContent className="max-w-md p-6">
+          <form onSubmit={(e) => void handleCreateGroup(e)}>
+            <DialogHeader>
+              <DialogTitle>Creează un grup nou</DialogTitle>
 
-          <div className="space-y-4 py-2">
-            <div className="space-y-2">
-              <Label htmlFor="name">Nume grup</Label>
-              <Input
-                id="name"
-                placeholder="Ex: Grupa 12B Matematică"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-              />
+              <DialogDescription>
+                Creează un grup pentru a învăța împreună cu prietenii și a urmări progresul vostru.
+              </DialogDescription>
+
+            </DialogHeader>
+
+            <div className="space-y-4 py-4">
+              <div className="space-y-2">
+                <Label htmlFor={`${uid}-name`} className="flex items-baseline gap-1">
+                  Nume grup
+                  <span className="text-destructive text-xs font-medium">*</span>
+
+                </Label>
+
+                <Input
+                  id={`${uid}-name`}
+                  placeholder="Ex: Grupa 12B Matematică"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  required
+                  maxLength={NAME_MAX}
+                  disabled={isLoading}
+                />
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor={`${uid}-topics`}>Subiecte (opțional)</Label>
+
+                <Input
+                  id={`${uid}-topics`}
+                  placeholder="matematică, fizică, olimpiade"
+                  value={topics}
+                  onChange={(e) => setTopics(e.target.value)}
+                  disabled={isLoading}
+                />
+                <p className="text-xs text-muted-foreground">
+                  Separă subiectele prin virgulă (maximum 8). Ele îi ajută pe ceilalți să-ți găsească grupul prin căutare.
+                </p>
+
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor={`${uid}-description`}>Descriere (opțional)</Label>
+
+                <Textarea
+                  id={`${uid}-description`}
+                  rows={4}
+                  placeholder="Descriere despre scopul grupului..."
+                  value={description}
+                  onChange={(e) => setDescription(e.target.value)}
+                  maxLength={DESCRIPTION_MAX}
+                  disabled={isLoading}
+                />
+                <p className="text-right text-xs text-muted-foreground tabular-nums">
+                  {description.length}/{DESCRIPTION_MAX}
+                </p>
+
+              </div>
+
+              <div className="flex items-start justify-between gap-4">
+                <div>
+                  <Label htmlFor={`${uid}-private`}>Grup privat</Label>
+
+                  <p className="text-sm text-muted-foreground mt-1">
+                    {isPrivate
+                      ? "Grupurile private sunt accesibile doar prin cod de invitație."
+                      : "Grupurile publice sunt vizibile pentru toți utilizatorii și oricine se poate alătura."}
+                  </p>
+
+                </div>
+
+                <Switch
+                  id={`${uid}-private`}
+                  checked={isPrivate}
+                  onCheckedChange={setIsPrivate}
+                  disabled={isLoading}
+                />
+              </div>
+
             </div>
 
-            <div className="space-y-2">
-              <Label htmlFor="description">Descriere (opțional)</Label>
-              <Textarea
-                id="description"
-                placeholder="Descriere despre scopul grupului..."
-                value={description}
-                onChange={(e) => setDescription(e.target.value)}
-              />
-            </div>
+            <DialogFooter>
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => setOpen(false)}
+                disabled={isLoading}
+              >
+                Anulează
+              </Button>
 
-            <div className="flex items-center space-x-2">
-              <Label htmlFor="is-private">Grup privat</Label>
-              <Switch id="is-private" checked={isPrivate} onCheckedChange={setIsPrivate} />
-            </div>
-            <p className="text-sm text-muted-foreground">
-              {isPrivate
-                ? "Grupurile private sunt accesibile doar prin cod de invitație."
-                : "Grupurile publice sunt vizibile pentru toți utilizatorii și oricine se poate alătura."}
-            </p>
-          </div>
+              <Button
+                type="submit"
+                disabled={isLoading || !name.trim()}
+                className="bg-accent hover:bg-accent/90 text-accent-foreground transition-all"
+              >
+                {isLoading ? (
+                  <>
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    Se creează…
+                  </>
 
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setOpen(false)}>
-              Anulează
-            </Button>
-            <Button
-              onClick={handleCreateGroup}
-              className="bg-accent hover:bg-accent/90 text-accent-foreground transition-all"
-            >
-              Creează
-            </Button>
-          </DialogFooter>
+                ) : (
+                  "Creează"
+                )}
+              </Button>
+
+            </DialogFooter>
+
+          </form>
+
         </DialogContent>
+
       </Dialog>
+
     </>
+
   )
 }
