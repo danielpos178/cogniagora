@@ -9,98 +9,88 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 
 interface JoinPublicGroupButtonProps {
   groupId: string
+
+  onJoined?: (groupId: string) => void
 }
 
-export default function JoinPublicGroupButton({ groupId }: JoinPublicGroupButtonProps) {
+export default function JoinPublicGroupButton({
+  groupId,
+  onJoined,
+}: JoinPublicGroupButtonProps) {
   const [isLoading, setIsLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const router = useRouter()
   const { toast } = useToast()
 
   const handleJoinGroup = async () => {
+    if (isLoading) return
     setIsLoading(true)
     setError(null)
 
     try {
-      // Use JSON instead of FormData for more reliable parsing
       const response = await fetch("/api/groups/join-public", {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ groupId }),
       })
 
-      // Check if response is ok before trying to parse JSON
-      if (!response.ok) {
-        const contentType = response.headers.get("content-type")
-        if (contentType && contentType.includes("application/json")) {
-          // Try to parse JSON error
-          const errorData = await response.json()
-          throw new Error(errorData.error || "Nu s-a putut alătura grupului")
-        } else {
-          // Handle non-JSON response (like HTML error pages)
-          const text = await response.text()
-          console.error("Non-JSON error response:", text.substring(0, 200) + "...")
-          throw new Error(`Eroare server (${response.status}): Nu s-a putut alătura grupului`)
-        }
+      const data = (await response.json().catch(() => ({}))) as {
+        success?: boolean
+        alreadyMember?: boolean
+        groupId?: string
+        error?: string
       }
 
-      // Safely parse JSON with error handling
-      let data
-      try {
-        data = await response.json()
-      } catch (e) {
-        console.error("Error parsing JSON response:", e)
-        throw new Error("Răspuns invalid de la server")
+      if (!response.ok || !data.success) {
+        throw new Error(data.error || "Nu s-a putut alătura grupului.")
       }
 
-      // Check if operation was successful
-      if (data.success) {
-        toast({
-          title: "Succes!",
-          description: data.alreadyMember ? "Ești deja membru al acestui grup." : "Te-ai alăturat grupului cu succes.",
-        })
-
-        // Navigate to group page
-        router.refresh()
-        router.push(`/grupuri/${data.groupId}`)
-      } else {
-        throw new Error(data.error || "Nu s-a putut alătura grupului")
-      }
-    } catch (error: any) {
-      console.error("Error joining public group:", error)
-      setError(error.message || "A apărut o eroare la alăturarea în grup.")
       toast({
-        title: "Eroare",
-        description: error.message || "A apărut o eroare la alăturarea în grup.",
-        variant: "destructive",
+        title: "Succes!",
+        description: data.alreadyMember
+          ? "Ești deja membru al acestui grup."
+          : "Te-ai alăturat grupului cu succes.",
       })
+
+      onJoined?.(data.groupId ?? groupId)
+
+      router.refresh()
+    } catch (error: unknown) {
+      const message =
+        error instanceof Error ? error.message : "A apărut o eroare la alăturarea în grup."
+      setError(message)
+      toast({ title: "Eroare", description: message, variant: "destructive" })
     } finally {
       setIsLoading(false)
     }
   }
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-2">
       {error && (
-        <Alert variant="destructive">
+        <Alert variant="destructive" role="alert">
           <AlertCircle className="h-4 w-4" />
           <AlertTitle>Eroare</AlertTitle>
+
           <AlertDescription>{error}</AlertDescription>
+
         </Alert>
+
       )}
 
-      <Button onClick={handleJoinGroup} className="w-full" disabled={isLoading}>
+      <Button onClick={() => void handleJoinGroup()} className="w-full" size="sm" disabled={isLoading}>
         {isLoading ? (
           <>
             <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-            Se procesează...
+            Se procesează…
           </>
+
         ) : (
           "Alătură-te grupului"
         )}
       </Button>
+
     </div>
+
   )
 }
