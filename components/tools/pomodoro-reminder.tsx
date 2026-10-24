@@ -86,9 +86,11 @@ export function PomodoroReminder({
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle>{message ? "Notificare" : `Timp de pauză! (${breakDuration} minute)`}</DialogTitle>
+
           <DialogDescription>
             {message || "Folosește această pauză pentru a te relaxa și a-ți reîncărca bateriile."}
           </DialogDescription>
+
         </DialogHeader>
 
         {isBreak && (
