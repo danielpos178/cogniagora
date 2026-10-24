@@ -68,10 +68,11 @@ export function PomodoroReminder({
   message,
   currentTip,
 }: PomodoroReminderProps) {
+  const shouldReduceMotion = useReducedMotion()
   const [activity, setActivity] = useState(breakActivities[0])
 
   useEffect(() => {
-    // Select a random activity when the dialog opens
+
     if (open) {
       const randomIndex = Math.floor(Math.random() * breakActivities.length)
       setActivity(breakActivities[randomIndex])
