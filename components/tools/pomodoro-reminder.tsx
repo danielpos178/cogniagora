@@ -118,28 +118,40 @@ export function PomodoroReminder({
             >
               {currentTip?.title || activity.title}
             </motion.h3>
+
             <motion.p
-              className="text-center text-muted-foreground"
+              className="text-center text-foreground/70"
               initial={{ y: 10, opacity: 0 }}
               animate={{ y: 0, opacity: 1 }}
               transition={{ delay: 0.3 }}
             >
               {currentTip?.description || activity.description}
             </motion.p>
+
           </div>
+
         )}
 
         <DialogFooter className="sm:justify-center">
-          <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
+          <motion.div
+            whileHover={shouldReduceMotion ? undefined : { scale: 1.04 }}
+            whileTap={shouldReduceMotion ? undefined : { scale: 0.96 }}
+            transition={{ duration: 0.18, ease: "easeOut" }}
+          >
             <Button
               onClick={() => onOpenChange(false)}
-              className="bg-accent hover:bg-accent/90 text-accent-foreground transition-all"
+              className="bg-accent text-accent-foreground transition-colors duration-200 hover:bg-accent/90"
             >
               Am înțeles
             </Button>
+
           </motion.div>
+
         </DialogFooter>
+
       </DialogContent>
+
     </Dialog>
+
   )
 }
