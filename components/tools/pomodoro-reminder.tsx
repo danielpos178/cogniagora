@@ -102,9 +102,9 @@ export function PomodoroReminder({
               className="w-16 h-16 rounded-full bg-accent/20 flex items-center justify-center mb-4"
             >
               {currentTip?.title.includes("Ridică") ? (
-                <ArrowUp className="h-8 w-8 text-accent" />
+                <ArrowUp className="h-8 w-8 text-foreground" />
               ) : currentTip?.title.includes("Privește") ? (
-                <Eye className="h-8 w-8 text-accent" />
+                <Eye className="h-8 w-8 text-foreground" />
               ) : (
                 activity.icon
               )}
