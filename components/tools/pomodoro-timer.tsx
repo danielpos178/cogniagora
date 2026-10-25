@@ -1,13 +1,25 @@
 "use client"
 
-import { useState, useEffect, useRef } from "react"
+import { useState, useEffect, useRef, useCallback, useMemo } from "react"
 import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
 import { Slider } from "@/components/ui/slider"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { PomodoroReminder } from "./pomodoro-reminder"
-import { Play, Pause, RotateCcw, Volume2, VolumeX, CheckCircle, Settings } from "lucide-react"
-import { motion, AnimatePresence } from "framer-motion"
+import {
+  Play,
+  Pause,
+  RotateCcw,
+  SkipForward,
+  Volume2,
+  VolumeX,
+  CheckCircle,
+  Settings,
+  Timer,
+  Sun,
+  Moon,
+} from "lucide-react"
+import { cn } from "@/lib/utils"
+import { motion, AnimatePresence, useReducedMotion } from "framer-motion"
 import {
   Dialog,
   DialogContent,
