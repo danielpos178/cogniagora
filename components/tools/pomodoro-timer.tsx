@@ -37,7 +37,6 @@ interface PomodoroTimerProps {
   onComplete?: () => void
 }
 
-// Custom break tips
 const breakTips = [
   {
     title: "Ridică-te de pe scaun",
