@@ -155,18 +155,19 @@ export function PomodoroTimer({ onComplete }: PomodoroTimerProps) {
   const [completedCycles, setCompletedCycles] = useState(0)
   const [sessionCompleted, setSessionCompleted] = useState(false)
   const [currentTip, setCurrentTip] = useState(breakTips[0])
+  const [initialTime, setInitialTime] = useState(25 * 60)
 
-  // Custom duration settings
   const [focusDuration, setFocusDuration] = useState(25)
   const [shortBreakDuration, setShortBreakDuration] = useState(5)
   const [longBreakDuration, setLongBreakDuration] = useState(15)
   const [settingsOpen, setSettingsOpen] = useState(false)
+  const shouldReduceMotion = useReducedMotion()
 
   const timerRef = useRef<NodeJS.Timeout | null>(null)
   const audioRef = useRef<HTMLAudioElement | null>(null)
-  const supabase = createClient()
+  const supabase = useMemo(() => createClient(), [])
+  const intervalStartTime = useRef<number | null>(null)
 
-  // Load saved settings
   useEffect(() => {
     const loadSettings = async () => {
       try {
