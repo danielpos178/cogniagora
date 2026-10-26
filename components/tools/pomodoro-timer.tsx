@@ -61,31 +61,92 @@ const breakTips = [
   },
 ]
 
-// Flip Clock Digit component
-const FlipClockDigit = ({ digit, prevDigit }: { digit: string; prevDigit: string }) => {
+const TAB_CONFIG: Record<string, { label: string; icon: React.ElementType }> = {
+  focus: { label: "Concentrare", icon: Timer },
+  shortBreak: { label: "Pauză scurtă", icon: Sun },
+  longBreak: { label: "Pauză lungă", icon: Moon },
+}
+
+const FlipClockDigit = ({ digit }: { digit: string }) => {
+  const shouldReduceMotion = useReducedMotion()
+
   return (
-    <div className="relative w-16 h-24 mx-1 overflow-hidden rounded-md bg-background border-2 border-accent/20">
-      <AnimatePresence mode="popLayout">
-        <motion.div
+    <div className="relative mx-0.5 flex h-20 w-10 items-center justify-center overflow-hidden rounded-lg border border-accent/20 bg-background shadow-sm sm:mx-1 sm:h-24 sm:w-14 sm:rounded-xl md:h-28 md:w-16">
+
+      <div className="pointer-events-none absolute inset-x-0 top-1/2 h-px bg-accent/20" />
+
+      <AnimatePresence initial={false}>
+        <motion.span
           key={digit}
-          initial={{ y: -100, opacity: 0 }}
-          animate={{ y: 0, opacity: 1 }}
-          exit={{ y: 100, opacity: 0 }}
-          transition={{ type: "spring", stiffness: 300, damping: 30 }}
-          className="absolute inset-0 flex items-center justify-center text-4xl font-bold"
+          initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: "-55%" }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: "55%" }}
+          transition={{ duration: 0.22, ease: "easeOut" }}
+          className="absolute inset-0 flex items-center justify-center font-mono text-2xl font-bold leading-none sm:text-3xl md:text-4xl"
         >
           {digit}
-        </motion.div>
+        </motion.span>
+
       </AnimatePresence>
-      <div className="absolute w-full h-[1px] top-1/2 bg-accent/20"></div>
+
     </div>
+
+  )
+}
+
+const ProgressRing = ({
+  secondsLeft,
+  totalSeconds,
+  color = "accent",
+}: {
+  secondsLeft: number
+  totalSeconds: number
+  color?: "accent" | "shortBreak" | "longBreak"
+}) => {
+  const radius = 94
+  const strokeWidth = 5
+  const circumference = 2 * Math.PI * radius
+  const progress = totalSeconds > 0 ? Math.min(1, Math.max(0, secondsLeft / totalSeconds)) : 1
+  const strokeDashoffset = circumference * (1 - progress)
+
+  const strokeClass =
+    color === "shortBreak" ? "stroke-blue-500" : color === "longBreak" ? "stroke-purple-500" : "stroke-accent"
+
+  return (
+    <svg
+      aria-hidden="true"
+      className="absolute inset-0 h-full w-full -rotate-90"
+      viewBox="0 0 200 200"
+    >
+      <circle
+        cx="100"
+        cy="100"
+        r={radius}
+        fill="none"
+        stroke="hsl(var(--muted))"
+        strokeWidth={strokeWidth}
+        className="opacity-50"
+      />
+      <circle
+        cx="100"
+        cy="100"
+        r={radius}
+        fill="none"
+        strokeWidth={strokeWidth}
+        strokeLinecap="round"
+        strokeDasharray={circumference}
+        strokeDashoffset={strokeDashoffset}
+        className={cn("transition-[stroke-dashoffset] duration-1000 ease-linear", strokeClass)}
+      />
+    </svg>
+
   )
 }
 
 export function PomodoroTimer({ onComplete }: PomodoroTimerProps) {
   const [activeTab, setActiveTab] = useState("focus")
-  const [timeLeft, setTimeLeft] = useState(25 * 60) // 25 minutes in seconds
-  const [prevTimeLeft, setPrevTimeLeft] = useState(25 * 60)
+  const [timeLeft, setTimeLeft] = useState(25 * 60)
+  const [, setPrevTimeLeft] = useState(25 * 60)
   const [isRunning, setIsRunning] = useState(false)
   const [volume, setVolume] = useState(50)
   const [isMuted, setIsMuted] = useState(false)
