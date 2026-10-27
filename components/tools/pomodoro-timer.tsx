@@ -204,10 +204,9 @@ export function PomodoroTimer({ onComplete }: PomodoroTimerProps) {
       }
     }
 
-    loadSettings()
-  }, [supabase])
+    void loadSettings()
+  }, [supabase, activeTab])
 
-  // Initialize audio on component mount
   useEffect(() => {
     audioRef.current = new Audio("/sounds/bell.mp3")
     audioRef.current.volume = volume / 100
