@@ -184,16 +184,18 @@ export function PomodoroTimer({ onComplete }: PomodoroTimerProps) {
             setShortBreakDuration(data.short_break_duration || 5)
             setLongBreakDuration(data.long_break_duration || 15)
 
-            // Update current timer if needed
             if (activeTab === "focus") {
               setTimeLeft(data.focus_duration * 60)
               setPrevTimeLeft(data.focus_duration * 60)
+              setInitialTime(data.focus_duration * 60)
             } else if (activeTab === "shortBreak") {
               setTimeLeft(data.short_break_duration * 60)
               setPrevTimeLeft(data.short_break_duration * 60)
+              setInitialTime(data.short_break_duration * 60)
             } else if (activeTab === "longBreak") {
               setTimeLeft(data.long_break_duration * 60)
               setPrevTimeLeft(data.long_break_duration * 60)
+              setInitialTime(data.long_break_duration * 60)
             }
           }
         }
