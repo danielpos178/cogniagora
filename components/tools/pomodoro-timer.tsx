@@ -219,91 +219,87 @@ export function PomodoroTimer({ onComplete }: PomodoroTimerProps) {
     }
   }, [])
 
-  // Update audio volume when volume state changes
   useEffect(() => {
     if (audioRef.current) {
       audioRef.current.volume = isMuted ? 0 : volume / 100
     }
   }, [volume, isMuted])
 
-  // Handle tab changes
   useEffect(() => {
-    if (activeTab === "focus") {
-      setPrevTimeLeft(timeLeft)
-      setTimeLeft(focusDuration * 60) // Use custom focus duration
-    } else if (activeTab === "shortBreak") {
-      setPrevTimeLeft(timeLeft)
-      setTimeLeft(shortBreakDuration * 60) // Use custom short break duration
-    } else if (activeTab === "longBreak") {
-      setPrevTimeLeft(timeLeft)
-      setTimeLeft(longBreakDuration * 60) // Use custom long break duration
+    const durations: Record<string, number> = {
+      focus: focusDuration * 60,
+      shortBreak: shortBreakDuration * 60,
+      longBreak: longBreakDuration * 60,
     }
 
-    // Reset timer
+    setPrevTimeLeft(timeLeft)
+    setTimeLeft(durations[activeTab] || focusDuration * 60)
+    setInitialTime(durations[activeTab] || focusDuration * 60)
+
     setIsRunning(false)
     if (timerRef.current) {
       clearInterval(timerRef.current)
       timerRef.current = null
     }
+    intervalStartTime.current = null
   }, [activeTab, focusDuration, shortBreakDuration, longBreakDuration])
 
-  // Timer logic
   useEffect(() => {
     if (isRunning && timeLeft > 0) {
+      const start = Date.now()
+      intervalStartTime.current = start
+
       timerRef.current = setInterval(() => {
-        setPrevTimeLeft(timeLeft)
-        setTimeLeft((prev) => {
-          if (prev <= 1) {
-            // Time's up
-            if (timerRef.current) {
-              clearInterval(timerRef.current)
-              timerRef.current = null
+        const elapsed = Math.floor((Date.now() - start) / 1000)
+        const newTime = Math.max(0, timeLeft - elapsed)
+
+        if (newTime <= 0) {
+
+          if (timerRef.current) {
+            clearInterval(timerRef.current)
+            timerRef.current = null
+          }
+          setIsRunning(false)
+          intervalStartTime.current = null
+
+          try {
+            if (audioRef.current && !isMuted) {
+              audioRef.current.currentTime = 0
+              audioRef.current.play().catch((error) => {
+                console.error("Error playing sound:", error)
+              })
             }
-            setIsRunning(false)
+          } catch (error) {
+            console.error("Error playing sound:", error)
+          }
 
-            // Play sound
-            try {
-              if (audioRef.current && !isMuted) {
-                audioRef.current.currentTime = 0
-                audioRef.current.play().catch((error) => {
-                  console.error("Error playing sound:", error)
-                })
-              }
-            } catch (error) {
-              console.error("Error playing sound:", error)
-            }
+          const randomTip = breakTips[Math.floor(Math.random() * breakTips.length)]
+          setCurrentTip(randomTip)
 
-            // Select a random tip for break
-            const randomTip = breakTips[Math.floor(Math.random() * breakTips.length)]
-            setCurrentTip(randomTip)
-
-            // Show reminder if break is starting or ending
-            if (activeTab === "focus") {
-              setReminderMessage(`Timpul de concentrare s-a terminat! ${randomTip.title}: ${randomTip.description}`)
-              setShowReminder(true)
-              // Auto switch to short break
-              setActiveTab("shortBreak")
-              // Increment completed cycles
-              setCompletedCycles((prev) => prev + 1)
-
-              // Record pomodoro completion
-              recordPomodoroCompletion()
-
-              // Check if session is completed (4 cycles)
-              if (completedCycles >= 3) {
+          if (activeTab === "focus") {
+            setReminderMessage(`Timpul de concentrare s-a terminat! ${randomTip.title}: ${randomTip.description}`)
+            setShowReminder(true)
+            setActiveTab("shortBreak")
+            setCompletedCycles((prev) => {
+              const next = prev + 1
+              if (next >= 3) {
                 setSessionCompleted(true)
               }
-            } else if (activeTab === "shortBreak" || activeTab === "longBreak") {
-              setReminderMessage("Pauza s-a terminat! Ești pregătit să te concentrezi din nou?")
-              setShowReminder(true)
-              // Auto switch to focus
-              setActiveTab("focus")
-            }
-
-            return 0
+              return next
+            })
+            void recordPomodoroCompletion()
+          } else if (activeTab === "shortBreak" || activeTab === "longBreak") {
+            setReminderMessage("Pauza s-a terminat! Ești pregătit să te concentrezi din nou?")
+            setShowReminder(true)
+            setActiveTab("focus")
           }
-          return prev - 1
-        })
+
+          setTimeLeft(0)
+          return
+        }
+
+        setPrevTimeLeft(timeLeft)
+        setTimeLeft(newTime)
       }, 1000)
     } else if (!isRunning && timerRef.current) {
       clearInterval(timerRef.current)
