@@ -456,7 +456,6 @@ export function PomodoroTimer({ onComplete }: PomodoroTimerProps) {
         .single()
 
       if (existingSettings) {
-        // Update existing settings
         await supabase
           .from("user_settings")
           .update({
