@@ -449,7 +449,6 @@ export function PomodoroTimer({ onComplete }: PomodoroTimerProps) {
       const { data: user } = await supabase.auth.getUser()
       if (!user?.user) return
 
-      // Check if settings exist
       const { data: existingSettings } = await supabase
         .from("user_settings")
         .select("id")
