@@ -312,11 +312,16 @@ export function PomodoroTimer({ onComplete }: PomodoroTimerProps) {
         timerRef.current = null
       }
     }
-  }, [isRunning, activeTab, isMuted, completedCycles, timeLeft])
+  }, [isRunning, activeTab, timeLeft, isMuted])
 
-  const toggleTimer = () => {
-    setIsRunning((prev) => !prev)
-  }
+  const toggleTimer = useCallback(() => {
+    setIsRunning((prev) => {
+      if (!prev && intervalStartTime.current === null && timeLeft > 0) {
+        intervalStartTime.current = Date.now()
+      }
+      return !prev
+    })
+  }, [timeLeft])
 
   const resetTimer = () => {
     setIsRunning(false)
