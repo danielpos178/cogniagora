@@ -329,34 +329,112 @@ export function PomodoroTimer({ onComplete }: PomodoroTimerProps) {
       clearInterval(timerRef.current)
       timerRef.current = null
     }
+    intervalStartTime.current = null
+
+    const durations: Record<string, number> = {
+      focus: focusDuration * 60,
+      shortBreak: shortBreakDuration * 60,
+      longBreak: longBreakDuration * 60,
+    }
 
     setPrevTimeLeft(timeLeft)
-    if (activeTab === "focus") {
-      setTimeLeft(focusDuration * 60)
-    } else if (activeTab === "shortBreak") {
-      setTimeLeft(shortBreakDuration * 60)
-    } else if (activeTab === "longBreak") {
-      setTimeLeft(longBreakDuration * 60)
+    setTimeLeft(durations[activeTab] || focusDuration * 60)
+    setInitialTime(durations[activeTab] || focusDuration * 60)
+  }
+
+  const skipSession = () => {
+    setIsRunning(false)
+    if (timerRef.current) {
+      clearInterval(timerRef.current)
+      timerRef.current = null
     }
+    intervalStartTime.current = null
+    setActiveTab((prev) => (prev === "focus" ? "shortBreak" : "focus"))
   }
 
   const toggleMute = () => {
     setIsMuted((prev) => !prev)
   }
 
-  const formatTime = (seconds: number) => {
-    const mins = Math.floor(seconds / 60)
-    const secs = seconds % 60
-    return {
-      minuteTens: Math.floor(mins / 10).toString(),
-      minuteOnes: (mins % 10).toString(),
-      secondTens: Math.floor(secs / 10).toString(),
-      secondOnes: (secs % 10).toString(),
-    }
-  }
+  const shortcutsRef = useRef({
+    toggleTimer,
+    resetTimer,
+    skipSession,
+    toggleMute,
+    setActiveTab,
+    setSettingsOpen,
+    settingsOpen,
+    showReminder,
+  })
 
-  const formattedTime = formatTime(timeLeft)
-  const formattedPrevTime = formatTime(prevTimeLeft)
+  useEffect(() => {
+    shortcutsRef.current = {
+      toggleTimer,
+      resetTimer,
+      skipSession,
+      toggleMute,
+      setActiveTab,
+      setSettingsOpen,
+      settingsOpen,
+      showReminder,
+    }
+  })
+
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.defaultPrevented || e.repeat || e.metaKey || e.ctrlKey || e.altKey) return
+
+      const target = e.target
+      if (
+        target instanceof Element &&
+        target.closest(
+          'button, a, input, textarea, select, [contenteditable], [role="button"], [role="tab"], [role="slider"], [role="switch"]'
+        )
+      ) {
+        return
+      }
+
+      const shortcuts = shortcutsRef.current
+      if (shortcuts.settingsOpen || shortcuts.showReminder) return
+
+      switch (e.key.toLowerCase()) {
+        case " ":
+          e.preventDefault()
+          shortcuts.toggleTimer()
+          break
+        case "r":
+          e.preventDefault()
+          shortcuts.resetTimer()
+          break
+        case "s":
+          e.preventDefault()
+          shortcuts.skipSession()
+          break
+        case "m":
+          e.preventDefault()
+          shortcuts.toggleMute()
+          break
+        case "1":
+          e.preventDefault()
+          shortcuts.setActiveTab("focus")
+          break
+        case "2":
+          e.preventDefault()
+          shortcuts.setActiveTab("shortBreak")
+          break
+        case "3":
+          e.preventDefault()
+          shortcuts.setActiveTab("longBreak")
+          break
+        case "escape":
+          shortcuts.setSettingsOpen(false)
+          break
+      }
+    }
+
+    window.addEventListener("keydown", handleKeyDown)
+    return () => window.removeEventListener("keydown", handleKeyDown)
+  }, [])
 
   const handleComplete = () => {
     if (onComplete) {
