@@ -496,94 +496,116 @@ export function PomodoroTimer({ onComplete }: PomodoroTimerProps) {
       const { data: user } = await supabase.auth.getUser()
       if (!user?.user) return
 
-      // Record method usage for badges
-      const { data: existingUsage } = await supabase
-        .from("method_usage")
-        .select("id, count")
-        .eq("user_id", user.user.id)
-        .eq("method", "pomodoro")
-        .single()
+      const { data, error } = await supabase.rpc("record_tool_use", {
+        p_method: "pomodoro",
+      })
 
-      if (existingUsage) {
-        const newCount = existingUsage.count + 1
-        await supabase
-          .from("method_usage")
-          .update({ count: newCount, last_used: new Date().toISOString() })
-          .eq("id", existingUsage.id)
+      if (error) throw error
 
-        // Check if this completion unlocks a badge
-        if (newCount === 10) {
-          // Pomodoro Master badge unlocked
-          toast({
-            title: "Insignă deblocată!",
-            description: "Ai deblocat insigna 'Maestru Pomodoro'!",
-            action: (
-              <Button variant="outline" size="sm" onClick={() => showBadgeUnlockPopup("pomodoro_master")}>
-                Vezi
-              </Button>
-            ),
-          })
-        }
-      } else {
-        await supabase.from("method_usage").insert({
-          user_id: user.user.id,
-          method: "pomodoro",
-          count: 1,
-          last_used: new Date().toISOString(),
+      if ((data as { count?: number } | null)?.count === 10) {
+        toast({
+          title: "Insignă deblokată!",
+          description: "Ai deblocat insigna 'Maestru Pomodoro'!",
         })
       }
-
-      // Record activity
-      await supabase.from("user_activity").insert({
-        user_id: user.user.id,
-        activity_type: "pomodoro",
-        points: 10,
-        description: "Pomodoro completat",
-      })
     } catch (error) {
       console.error("Error recording pomodoro completion:", error)
     }
   }
 
-  const showBadgeUnlockPopup = (badgeId: string) => {
-    // This will be implemented in the badge unlock component
-  }
+  const activeColor: "accent" | "shortBreak" | "longBreak" =
+    activeTab === "focus" ? "accent" : activeTab === "shortBreak" ? "shortBreak" : "longBreak"
 
   return (
     <>
       <motion.div
-        initial={{ opacity: 0, y: 20 }}
+        initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.3 }}
+        exit={{ opacity: 0, y: 10 }}
+        transition={{ duration: 0.2, ease: "easeOut" }}
         className="w-full"
       >
-        <Card className="w-full max-w-md mx-auto border-2 dark:border-zinc-800 transition-all hover:shadow-md">
-          <CardHeader className="relative">
-            <CardTitle className="text-center">Pomodoro Timer</CardTitle>
-            <CardDescription className="text-center">
-              Folosește tehnica Pomodoro pentru a-ți îmbunătăți concentrarea și productivitatea
-            </CardDescription>
+        <div className="mx-auto w-full max-w-3xl">
+          <div className="relative">
+            <div className="flex items-start justify-between gap-3">
+              <div className="flex min-w-0 items-center gap-3">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-accent/25 bg-accent/10 text-foreground">
+                  <Timer className="h-5 w-5" />
+                </span>
+
+                <div className="min-w-0">
+                  <h2 className="text-2xl font-bold tracking-tight">
+                    Temporizator Pomodoro
+                  </h2>
+
+                  <p className="mt-1 text-sm text-foreground/70">
+                    Folosește tehnica Pomodoro pentru a-ți îmbunătăți concentrarea și productivitatea
+                  </p>
+
+                </div>
+
+              </div>
+
+              <div className="flex shrink-0 items-center gap-1">
+                <span className="relative hidden h-7 w-[68px] items-center justify-center sm:inline-flex">
+                  <AnimatePresence initial={false}>
+                    {isRunning && (
+                      <motion.span
+                        key="running-pill"
+                        initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.85 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                        exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.85 }}
+                        transition={{ duration: 0.18, ease: "easeOut" }}
+                        className="absolute inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-accent/30 bg-accent/10 px-2.5 py-1 text-xs font-medium text-foreground/80"
+                      >
+                        <motion.span
+                          className="h-1.5 w-1.5 rounded-full bg-accent"
+                          animate={shouldReduceMotion ? { opacity: 1 } : { opacity: [1, 0.35, 1] }}
+                          transition={
+                            shouldReduceMotion
+                              ? undefined
+                              : { duration: 1.6, repeat: Infinity, ease: "easeInOut" }
+                          }
+                        />
+                        Activ
+                      </motion.span>
+
+                    )}
+                  </AnimatePresence>
+
+                </span>
+
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="rounded-xl transition-colors hover:bg-accent/10 focus-visible:ring-2 focus-visible:ring-accent"
+                  onClick={() => setSettingsOpen(true)}
+                  aria-label="Deschide setările"
+                >
+                  <Settings className="h-5 w-5" />
+                </Button>
+
+              </div>
+
+            </div>
+
             <Dialog open={settingsOpen} onOpenChange={setSettingsOpen}>
-              <Button
-                variant="ghost"
-                size="icon"
-                className="absolute right-4 top-4 transition-all hover:bg-accent/10"
-                onClick={() => setSettingsOpen(true)}
-              >
-                <Settings className="h-4 w-4" />
-              </Button>
-              <DialogContent className="sm:max-w-[425px]">
+              <DialogContent className="sm:max-w-[480px] p-6">
                 <DialogHeader>
-                  <DialogTitle>Setări Pomodoro</DialogTitle>
+                  <DialogTitle className="text-lg font-semibold">Setări Pomodoro</DialogTitle>
+
                   <DialogDescription>
                     Personalizează duratele pentru sesiunile de concentrare și pauze.
                   </DialogDescription>
+
                 </DialogHeader>
-                <div className="grid gap-4 py-4">
+
+                <div className="grid gap-4 pt-4">
                   <div className="grid grid-cols-4 items-center gap-4">
-                    <Label htmlFor="focusDuration" className="text-right">
+                    <Label htmlFor="focusDuration" className="text-right text-sm font-medium text-foreground">
                       Concentrare
                     </Label>
+
                     <Input
                       id="focusDuration"
                       type="number"
