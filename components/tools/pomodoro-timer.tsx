@@ -466,7 +466,6 @@ export function PomodoroTimer({ onComplete }: PomodoroTimerProps) {
           })
           .eq("user_id", user.user.id)
       } else {
-        // Insert new settings
         await supabase.from("user_settings").insert({
           user_id: user.user.id,
           focus_duration: focusDuration,
