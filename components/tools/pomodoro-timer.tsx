@@ -480,8 +480,6 @@ export function PomodoroTimer({ onComplete }: PomodoroTimerProps) {
       })
 
       setSettingsOpen(false)
-
-      // Reset current timer based on active tab
       resetTimer()
     } catch (error) {
       console.error("Error saving settings:", error)
