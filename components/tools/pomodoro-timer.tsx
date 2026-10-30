@@ -615,23 +615,25 @@ export function PomodoroTimer({ onComplete }: PomodoroTimerProps) {
                       onChange={(e) => {
                         const value = e.target.value
                         if (value === "") {
-                          setFocusDuration(0) // Allow empty value temporarily
+                          setFocusDuration(0)
                         } else {
                           setFocusDuration(Number.parseInt(value) || 25)
                         }
                       }}
                       onBlur={() => {
-                        // When focus is lost, if value is 0, reset to default
                         if (focusDuration === 0) setFocusDuration(25)
                       }}
                       className="col-span-2"
                     />
-                    <span className="text-sm text-muted-foreground">minute</span>
+                    <span className="text-sm text-foreground/60">minute</span>
+
                   </div>
+
                   <div className="grid grid-cols-4 items-center gap-4">
-                    <Label htmlFor="shortBreakDuration" className="text-right">
+                    <Label htmlFor="shortBreakDuration" className="text-right text-sm font-medium text-foreground">
                       Pauză scurtă
                     </Label>
+
                     <Input
                       id="shortBreakDuration"
                       type="number"
