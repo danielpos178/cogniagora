@@ -671,162 +671,307 @@ export function PomodoroTimer({ onComplete }: PomodoroTimerProps) {
                       onChange={(e) => {
                         const value = e.target.value
                         if (value === "") {
-                          setLongBreakDuration(0) // Allow empty value temporarily
+                          setLongBreakDuration(0)
                         } else {
                           setLongBreakDuration(Number.parseInt(value) || 15)
                         }
                       }}
                       onBlur={() => {
-                        // When focus is lost, if value is 0, reset to default
                         if (longBreakDuration === 0) setLongBreakDuration(15)
                       }}
                       className="col-span-2"
                     />
-                    <span className="text-sm text-muted-foreground">minute</span>
+                    <span className="text-sm text-foreground/60">minute</span>
+
                   </div>
+
                 </div>
-                <DialogFooter>
+
+                <DialogFooter className="pt-4">
                   <Button variant="outline" onClick={() => setSettingsOpen(false)}>
                     Anulează
                   </Button>
-                  <Button onClick={saveSettings}>Salvează</Button>
+
+                  <Button onClick={() => void saveSettings()}>Salvează setările</Button>
+
                 </DialogFooter>
+
               </DialogContent>
+
             </Dialog>
-          </CardHeader>
-          <CardContent>
+
+          </div>
+
+          <div className="mt-6">
             <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-              <TabsList className="grid w-full grid-cols-3">
-                <TabsTrigger value="focus" className="transition-all hover:bg-accent/20">
-                  Concentrare
-                </TabsTrigger>
-                <TabsTrigger value="shortBreak" className="transition-all hover:bg-accent/20">
-                  Pauză scurtă
-                </TabsTrigger>
-                <TabsTrigger value="longBreak" className="transition-all hover:bg-accent/20">
-                  Pauză lungă
-                </TabsTrigger>
+              <TabsList className="grid h-auto w-full grid-cols-3 gap-1 rounded-xl border border-border/60 bg-muted/40 p-1">
+                {Object.entries(TAB_CONFIG).map(([key, config]) => (
+                  <TabsTrigger
+                    key={key}
+                    value={key}
+                    className={cn(
+                      "flex flex-col items-center justify-center gap-1 rounded-lg px-2 py-2.5 text-xs font-medium transition-colors duration-200 sm:px-3 sm:text-sm",
+                      "text-muted-foreground hover:bg-accent/15 hover:text-foreground",
+                      "data-[state=active]:bg-accent data-[state=active]:text-accent-foreground data-[state=active]:shadow-sm",
+                      "data-[state=active]:hover:bg-accent/90 data-[state=active]:hover:text-accent-foreground"
+                    )}
+                  >
+                    <config.icon className="h-4 w-4 sm:h-5 sm:w-5" />
+                    <span>{config.label}</span>
+
+                  </TabsTrigger>
+
+                ))}
               </TabsList>
-              <TabsContent value="focus" className="mt-4">
-                <div className="flex flex-col items-center">
-                  <div className="flex justify-center my-8">
-                    <FlipClockDigit digit={formattedTime.minuteTens} prevDigit={formattedPrevTime.minuteTens} />
-                    <FlipClockDigit digit={formattedTime.minuteOnes} prevDigit={formattedPrevTime.minuteOnes} />
-                    <div className="flex items-center mx-1 text-4xl font-bold">:</div>
-                    <FlipClockDigit digit={formattedTime.secondTens} prevDigit={formattedPrevTime.secondTens} />
-                    <FlipClockDigit digit={formattedTime.secondOnes} prevDigit={formattedPrevTime.secondOnes} />
-                  </div>
+
+              <TabsContent value={activeTab} className="mt-4 sm:mt-6">
+                <div
+                  className={cn(
+                    "relative mx-auto aspect-square w-full max-w-[300px] rounded-full transition-shadow duration-300 sm:max-w-[360px] md:max-w-[380px]",
+                    isRunning && "drop-shadow-[0_0_18px_hsl(var(--accent)/0.35)]"
+                  )}
+                >
+                  <AnimatePresence initial={false}>
+                    <motion.div
+                      key={activeTab}
+                      initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 8 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: -8 }}
+                      transition={{ duration: 0.22, ease: "easeOut" }}
+                      className="absolute inset-0"
+                    >
+                      <TimerDisplay time={timeLeft} total={initialTime} color={activeColor} />
+                    </motion.div>
+
+                  </AnimatePresence>
+
                 </div>
+
               </TabsContent>
-              <TabsContent value="shortBreak" className="mt-4">
-                <div className="flex flex-col items-center">
-                  <div className="flex justify-center my-8">
-                    <FlipClockDigit digit={formattedTime.minuteTens} prevDigit={formattedPrevTime.minuteTens} />
-                    <FlipClockDigit digit={formattedTime.minuteOnes} prevDigit={formattedPrevTime.minuteOnes} />
-                    <div className="flex items-center mx-1 text-4xl font-bold">:</div>
-                    <FlipClockDigit digit={formattedTime.secondTens} prevDigit={formattedPrevTime.secondTens} />
-                    <FlipClockDigit digit={formattedTime.secondOnes} prevDigit={formattedPrevTime.secondOnes} />
-                  </div>
-                </div>
-              </TabsContent>
-              <TabsContent value="longBreak" className="mt-4">
-                <div className="flex flex-col items-center">
-                  <div className="flex justify-center my-8">
-                    <FlipClockDigit digit={formattedTime.minuteTens} prevDigit={formattedPrevTime.minuteTens} />
-                    <FlipClockDigit digit={formattedTime.minuteOnes} prevDigit={formattedPrevTime.minuteOnes} />
-                    <div className="flex items-center mx-1 text-4xl font-bold">:</div>
-                    <FlipClockDigit digit={formattedTime.secondTens} prevDigit={formattedPrevTime.secondTens} />
-                    <FlipClockDigit digit={formattedTime.secondOnes} prevDigit={formattedPrevTime.secondOnes} />
-                  </div>
-                </div>
-              </TabsContent>
+
             </Tabs>
 
-            <div className="flex justify-center space-x-4 mt-6">
-              <motion.div whileHover={{ scale: 1.1 }} whileTap={{ scale: 0.95 }}>
-                <Button
-                  onClick={toggleTimer}
-                  variant="outline"
-                  size="icon"
-                  className="h-10 w-10 transition-all hover:border-accent hover:bg-accent/10"
+            <div className="mt-6 flex flex-col items-center gap-5">
+              <div className="flex items-center justify-center gap-4 sm:gap-5">
+                <motion.div
+                  whileHover={shouldReduceMotion ? undefined : { scale: 1.04 }}
+                  whileTap={shouldReduceMotion ? undefined : { scale: 0.96 }}
+                  transition={{ duration: 0.18, ease: "easeOut" }}
                 >
-                  {isRunning ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
-                </Button>
-              </motion.div>
-              <motion.div whileHover={{ scale: 1.1 }} whileTap={{ scale: 0.95 }}>
-                <Button
-                  onClick={resetTimer}
-                  variant="outline"
-                  size="icon"
-                  className="h-10 w-10 transition-all hover:border-accent hover:bg-accent/10"
+                  <Button
+                    onClick={resetTimer}
+                    variant="outline"
+                    size="icon"
+                    className="h-11 w-11 rounded-full border-border/70 transition-colors duration-200 hover:border-accent hover:bg-accent/10"
+                    aria-label="Resetează temporizatorul"
+                    title="Resetează (R)"
+                  >
+                    <RotateCcw />
+                  </Button>
+
+                </motion.div>
+
+                <motion.div
+                  whileHover={shouldReduceMotion ? undefined : { scale: 1.04 }}
+                  whileTap={shouldReduceMotion ? undefined : { scale: 0.96 }}
+                  transition={{ duration: 0.18, ease: "easeOut" }}
                 >
-                  <RotateCcw className="h-4 w-4" />
-                </Button>
-              </motion.div>
-            </div>
+                  <Button
+                    onClick={toggleTimer}
+                    variant={isRunning ? "destructive" : "default"}
+                    size="icon"
+                    className={cn(
+                      "h-16 w-16 rounded-full shadow-lg transition-colors duration-200 [&_svg]:size-6 focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2",
+                      isRunning
+                        ? "bg-destructive text-destructive-foreground shadow-destructive/25 hover:bg-destructive/90"
+                        : "bg-accent text-accent-foreground shadow-accent/25 hover:bg-accent/90"
+                    )}
+                    aria-label={isRunning ? "Pauzează temporizatorul" : "Pornește temporizatorul"}
+                    aria-pressed={isRunning}
+                    title={isRunning ? "Pauză (Spațiu)" : "Pornește (Spațiu)"}
+                  >
+                    <AnimatePresence mode="wait" initial={false}>
+                      <motion.span
+                        key={isRunning ? "pause" : "play"}
+                        initial={
+                          shouldReduceMotion
+                            ? { opacity: 0 }
+                            : { opacity: 0, scale: 0.7, rotate: isRunning ? 90 : -90 }
+                        }
+                        animate={{ opacity: 1, scale: 1, rotate: 0 }}
+                        exit={
+                          shouldReduceMotion
+                            ? { opacity: 0 }
+                            : { opacity: 0, scale: 0.7, rotate: isRunning ? -90 : 90 }
+                        }
+                        transition={{ duration: 0.16, ease: "easeOut" }}
+                        className="flex items-center justify-center"
+                      >
+                        {isRunning ? <Pause /> : <Play />}
+                      </motion.span>
 
-            <div className="flex items-center space-x-2 mt-6">
-              <Button
-                onClick={toggleMute}
-                variant="ghost"
-                size="icon"
-                className="h-8 w-8 transition-all hover:bg-accent/10"
-              >
-                {isMuted ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}
-              </Button>
-              <Slider
-                value={[volume]}
-                min={0}
-                max={100}
-                step={1}
-                onValueChange={(value) => setVolume(value[0])}
-                disabled={isMuted}
-                className="flex-1"
-              />
-            </div>
+                    </AnimatePresence>
 
-            <div className="mt-6 flex justify-center">
-              <div className="flex items-center gap-2">
-                <span className="text-sm text-muted-foreground">Cicluri completate:</span>
-                <div className="flex gap-1">
-                  {[...Array(4)].map((_, i) => (
-                    <motion.div
-                      key={i}
-                      className={`h-2 w-2 rounded-full ${i < completedCycles ? "bg-accent" : "bg-muted"}`}
-                      animate={i < completedCycles ? { scale: [1, 1.2, 1] } : {}}
-                      transition={{ duration: 0.5, repeat: 0 }}
-                    ></motion.div>
-                  ))}
-                </div>
+                  </Button>
+
+                </motion.div>
+
+                <motion.div
+                  whileHover={shouldReduceMotion ? undefined : { scale: 1.04 }}
+                  whileTap={shouldReduceMotion ? undefined : { scale: 0.96 }}
+                  transition={{ duration: 0.18, ease: "easeOut" }}
+                >
+                  <Button
+                    onClick={skipSession}
+                    variant="outline"
+                    size="icon"
+                    className="h-11 w-11 rounded-full border-border/70 transition-colors duration-200 hover:border-accent hover:bg-accent/10"
+                    aria-label="Sari la următoarea sesiune"
+                    title="Sari peste (S)"
+                  >
+                    <SkipForward />
+                  </Button>
+
+                </motion.div>
+
               </div>
-            </div>
-          </CardContent>
-          <CardFooter className="flex flex-col space-y-2">
-            <p className="text-sm text-muted-foreground text-center">
-              {activeTab === "focus"
-                ? `Concentrează-te pe sarcina ta pentru ${focusDuration} minute.`
-                : activeTab === "shortBreak"
-                  ? `Ia o pauză scurtă de ${shortBreakDuration} minute. Ridică-te și privește în depărtare!`
-                  : `Ia o pauză lungă de ${longBreakDuration} minute. Mișcă-te și relaxează-ți ochii!`}
-            </p>
-            {sessionCompleted && (
-              <motion.div
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.3 }}
-                className="w-full"
-              >
+
+              <div className="flex w-full max-w-md items-center gap-2 rounded-xl bg-muted/40 px-2 py-1.5 sm:gap-3 sm:px-3">
                 <Button
-                  onClick={handleComplete}
-                  className="w-full bg-accent hover:bg-accent/90 text-accent-foreground transition-all"
+                  onClick={toggleMute}
+                  variant="ghost"
+                  size="icon"
+                  className="h-9 w-9 shrink-0 rounded-lg transition-colors duration-200 hover:bg-accent/10"
+                  aria-label={isMuted ? "Activează sunetul" : "Oprește sunetul"}
+                  aria-pressed={isMuted}
+                  title="Sunet (M)"
                 >
-                  <CheckCircle className="mr-2 h-4 w-4" />
-                  Finalizează sesiunea
+                  {isMuted ? <VolumeX /> : <Volume2 />}
                 </Button>
-              </motion.div>
-            )}
-          </CardFooter>
-        </Card>
+
+                <Slider
+                  value={[volume]}
+                  min={0}
+                  max={100}
+                  step={1}
+                  onValueChange={(value) => setVolume(value[0])}
+                  disabled={isMuted}
+                  aria-label="Volum notificare"
+                  className="flex-1"
+                />
+                <span className="w-10 shrink-0 text-right font-mono text-xs font-medium tabular-nums text-foreground/60">
+                  {volume}%
+                </span>
+
+              </div>
+
+              <div
+                role="group"
+                className="flex flex-wrap items-center justify-center gap-x-3 gap-y-2"
+                aria-label={`Cicluri completate: ${completedCycles} din 4`}
+              >
+                <span className="text-xs font-medium text-foreground/60 sm:text-sm">
+                  Cicluri completate
+                </span>
+
+                <div className="flex items-center gap-2">
+                  {Array.from({ length: 4 }).map((_, i) => {
+                    const isActiveDot = i === completedCycles && !sessionCompleted && isRunning
+
+                    return (
+                      <span
+                        key={i}
+                        className="relative flex h-3.5 w-3.5 items-center justify-center"
+                      >
+                        {isActiveDot && !shouldReduceMotion && (
+                          <motion.span
+                            aria-hidden="true"
+                            className="absolute inset-0 rounded-full bg-accent/40"
+                            initial={{ scale: 1, opacity: 0.6 }}
+                            animate={{ scale: 1.8, opacity: 0 }}
+                            transition={{ duration: 1.4, repeat: Infinity, ease: "easeOut" }}
+                          />
+                        )}
+                        <span
+                          className={cn(
+                            "relative h-3 w-3 rounded-full border transition-colors duration-200 sm:h-3.5 sm:w-3.5",
+                            i < completedCycles
+                              ? "border-accent bg-accent shadow-[0_0_12px_hsl(var(--accent)/0.5)] ring-2 ring-accent/40"
+                              : "border-border bg-transparent"
+                          )}
+                        />
+                      </span>
+
+                    )
+                  })}
+                </div>
+
+                <span className="font-mono text-xs font-medium text-foreground/70 sm:text-sm">
+                  {completedCycles} / 4
+                </span>
+
+              </div>
+
+            </div>
+
+          </div>
+
+          <div className="mt-8 flex flex-col gap-4 border-t border-border/50 pt-6">
+            <div className="w-full rounded-xl bg-muted/40 px-4 py-3 text-center">
+              <div className="flex min-h-[3.5rem] items-center justify-center sm:min-h-[1.5rem]">
+                <AnimatePresence mode="wait" initial={false}>
+                  <motion.p
+                    key={activeTab}
+                    initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 6 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: -6 }}
+                    transition={{ duration: 0.2, ease: "easeOut" }}
+                    className="text-sm font-medium text-foreground/70"
+                  >
+                    {activeTab === "focus"
+                      ? `Concentrează-te pe sarcina ta pentru ${focusDuration} de minute.`
+                      : activeTab === "shortBreak"
+                        ? `Ia o pauză scurtă de ${shortBreakDuration} minute. Ridică-te și privește în depărtare!`
+                        : `Ia o pauză lungă de ${longBreakDuration} minute. Mișcă-te și relaxează-ți ochii!`}
+                  </motion.p>
+
+                </AnimatePresence>
+
+              </div>
+
+              <p className="mt-1.5 text-xs text-foreground/45">
+                Spațiu: pornire/pauză · R: resetare · S: sari · M: sunet
+              </p>
+
+            </div>
+
+            <AnimatePresence initial={false}>
+              {sessionCompleted && (
+                <motion.div
+                  key="session-completed"
+                  initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.95 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.95 }}
+                  transition={{ duration: 0.25, ease: "easeOut" }}
+                  className="w-full"
+                >
+                  <Button
+                    onClick={handleComplete}
+                    className="w-full bg-accent text-accent-foreground shadow-lg shadow-accent/30 transition-colors duration-200 hover:bg-accent/90"
+                  >
+                    <CheckCircle className="mr-2 h-4 w-4" />
+                    Finalizează sesiunea
+                  </Button>
+
+                </motion.div>
+
+              )}
+            </AnimatePresence>
+
+          </div>
+
+        </div>
+
       </motion.div>
 
       <PomodoroReminder
