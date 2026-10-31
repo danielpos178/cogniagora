@@ -2,12 +2,12 @@
 
 import type React from "react"
 
-import { useState, useRef, useEffect } from "react"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { useState, useEffect, useRef } from "react"
+import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 import { Slider } from "@/components/ui/slider"
 import { Label } from "@/components/ui/label"
-import { Volume2, VolumeX, CloudRain, Wind, Waves } from "lucide-react"
+import { Volume2, VolumeX, CloudRain, Wind, Waves, Activity } from "lucide-react"
 
 type SoundType = "white" | "pink" | "brown" | "rain" | "waves" | "wind"
 
@@ -21,203 +21,319 @@ interface Sound {
 const sounds: Sound[] = [
   {
     id: "white",
-    name: "White Noise",
+    name: "Zgomot Alb (White Noise)",
     icon: Volume2,
-    description: "Uniform noise that masks distracting sounds",
+    description: "Zgomot uniform, mască sunetele",
   },
   {
     id: "pink",
-    name: "Pink Noise",
+    name: "Zgomot Roz (Pink Noise)",
     icon: Volume2,
-    description: "Balanced noise that sounds more natural",
+    description: "Zgomot echilibrat, sunet natural",
   },
   {
     id: "brown",
-    name: "Brown Noise",
+    name: "Zgomot Maro (Brown Noise)",
     icon: Volume2,
-    description: "Deep, low frequency noise for deep focus",
+    description: "Zgomot adânc, concentrație profundă",
   },
   {
     id: "rain",
-    name: "Rain Sounds",
+    name: "Sunet de Plouă (Rain Sounds)",
     icon: CloudRain,
-    description: "Gentle rainfall for relaxation",
+    description: "Plouă ușoară pentru relaxare",
   },
   {
     id: "waves",
-    name: "Ocean Waves",
+    name: "Valuri Oceanice (Ocean Waves)",
     icon: Waves,
-    description: "Calming ocean waves",
+    description: "Valuri calmante ale oceanului",
   },
   {
     id: "wind",
-    name: "Wind Sounds",
+    name: "Sunet de Vânt (Wind Sounds)",
     icon: Wind,
-    description: "Gentle wind through trees",
+    description: "Vânt ușor printre copaci",
   },
 ]
 
+const emptySoundRefs: Record<SoundType, HTMLAudioElement | null> = {
+  white: null,
+  pink: null,
+  brown: null,
+  rain: null,
+  waves: null,
+  wind: null,
+}
 
+const defaultSoundVolumes: Record<SoundType, number> = {
+  white: 70,
+  pink: 70,
+  brown: 70,
+  rain: 70,
+  waves: 70,
+  wind: 70,
+}
 
 export function SoundGenerator() {
   const [activeSound, setActiveSound] = useState<SoundType | null>(null)
   const [volume, setVolume] = useState(70)
   const [isLoading, setIsLoading] = useState(false)
+  const [isMuted, setIsMuted] = useState(false)
   const [error, setError] = useState<string | null>(null)
-
-    const audioRef = useRef<HTMLAudioElement | null>(null)
+  const [soundVolumes, setSoundVolumes] = useState<Record<SoundType, number>>(defaultSoundVolumes)
+  const [soundRefs, setSoundRefs] = useState<Record<SoundType, HTMLAudioElement | null>>(emptySoundRefs)
+  const soundRefsRef = useRef<Record<SoundType, HTMLAudioElement | null>>(emptySoundRefs)
 
   useEffect(() => {
-    // Update volume when it changes
-    if (audioRef.current) {
-      audioRef.current.volume = volume / 100
-    }
-  }, [volume])
+    soundRefsRef.current = soundRefs
+  })
 
-    useEffect(() => {
-    // Cleanup audio on unmount
-    return () => {
-      if (audioRef.current) {
-        audioRef.current.pause()
-        audioRef.current = null
+  useEffect(() => {
+    Object.entries(soundRefs).forEach(([id, audio]) => {
+      if (audio) {
+        audio.volume = (soundVolumes[id as SoundType] / 100) * (volume / 100)
       }
+    })
+  }, [volume, soundVolumes])
+
+  useEffect(() => {
+
+    return () => {
+      Object.values(soundRefsRef.current).forEach((audio) => {
+        if (audio) {
+          audio.pause()
+          audio.src = ""
+        }
+      })
     }
   }, [])
 
-  const stopSound = () => {
-    if (audioRef.current) {
-      audioRef.current.pause()
-      audioRef.current.currentTime = 0
+  const stopAllSounds = () => {
+    Object.values(soundRefs).forEach((audio) => {
+      if (audio) {
+        audio.pause()
+        audio.currentTime = 0
+        audio.src = ""
+      }
+    })
+    setSoundRefs(emptySoundRefs)
+    setActiveSound(null)
+    setIsLoading(false)
+  }
+
+  const handleMuteToggle = () => {
+    if (isMuted) {
+      setIsMuted(false)
+    } else {
+      stopAllSounds()
+      setIsMuted(true)
     }
   }
 
-  const playSound = async (soundType: SoundType) => {
+  const toggleSound = async (soundType: SoundType) => {
     setError(null)
 
-    // If clicking the active sound, stop it
-    if (activeSound === soundType) {
-      stopSound()
-      setActiveSound(null)
+    const existing = soundRefs[soundType]
+    if (existing) {
+      existing.pause()
+      existing.currentTime = 0
+      existing.src = ""
+      setSoundRefs(prev => ({ ...prev, [soundType]: null }))
+      setActiveSound(prev => {
+        if (prev !== soundType) return prev
+        const others = Object.keys(soundRefs).filter(id => id !== soundType && soundRefs[id as SoundType])
+        return (others[0] as SoundType) || null
+      })
       return
     }
 
-    // Stop current sound if playing
-    stopSound()
-
-    // Start loading new sound
     setIsLoading(true)
-
     try {
-      // Create new audio element
       const audio = new Audio()
-      audioRef.current = audio
-
-      // Set up audio properties
       audio.loop = true
-      audio.volume = volume / 100
+      audio.volume = (soundVolumes[soundType] / 100) * (volume / 100)
       audio.crossOrigin = "anonymous"
 
-      // Set up event listeners
-      audio.addEventListener("loadstart", () => {
-        setIsLoading(true)
-      })
+      setSoundRefs(prev => ({ ...prev, [soundType]: audio }))
 
-      audio.addEventListener("canplaythrough", () => {
+      const handleCanPlay = () => {
+        if (soundRefsRef.current[soundType] !== audio) return
         setIsLoading(false)
         setActiveSound(soundType)
-      })
+      }
 
-      audio.addEventListener("error", (e) => {
-        console.error("Audio error:", e)
+      const handleError = () => {
+        if (soundRefsRef.current[soundType] !== audio) return
+        console.error("Audio error:", audio.error)
         setError(`Nu s-a putut încărca sunetul: ${soundType}`)
         setIsLoading(false)
-        setActiveSound(null)
-      })
+        setSoundRefs(prev => ({ ...prev, [soundType]: null }))
+      }
 
-      audio.addEventListener("ended", () => {
-        // This shouldn't happen with loop=true, but just in case
-        setActiveSound(null)
-      })
+      audio.addEventListener("canplaythrough", handleCanPlay, { once: true })
+      audio.addEventListener("error", handleError, { once: true })
 
-      // Load and play the audio file
       audio.src = `/sounds/${soundType}.mp3`
 
       try {
         await audio.play()
       } catch (playError) {
+        if (soundRefsRef.current[soundType] !== audio) return
         console.error("Play error:", playError)
         setError(`Nu s-a putut reda sunetul. Încearcă să interacționezi cu pagina mai întâi.`)
         setIsLoading(false)
-        setActiveSound(null)
+        setSoundRefs(prev => ({ ...prev, [soundType]: null }))
       }
     } catch (err) {
-      console.error("Error setting up audio:", err)
-      setError(`Eroare la configurarea audio: ${err instanceof Error ? err.message : "Eroare necunoscută"}`)
       setIsLoading(false)
-      setActiveSound(null)
+      setError(`Eroare la configurarea audio: ${err instanceof Error ? err.message : "Eroare necunoscută"}`)
+      setSoundRefs(prev => ({ ...prev, [soundType]: null }))
     }
   }
 
   return (
-    <div className="space-y-6">
-      <Card>
-        <CardHeader>
-          <CardTitle>Sunete ambientale</CardTitle>
-          <CardDescription>
-            Folosește sunete ambientale pentru a-ți îmbunătăți concentrarea și a reduce distragerile
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <div className="mb-6">
-            <Label htmlFor="volume" className="mb-2 block">
-              Volum: {volume}%
-            </Label>
-            <div className="flex items-center gap-2">
-              <VolumeX className="h-4 w-4 text-muted-foreground" />
-              <Slider
-                id="volume"
-                value={[volume]}
-                onValueChange={(value) => setVolume(value[0])}
-                min={0}
-                max={100}
-                step={1}
-                className="flex-1"
-              />
-              <Volume2 className="h-4 w-4 text-muted-foreground" />
-            </div>
-          </div>
+    <div className="mx-auto w-full max-w-3xl space-y-6">
+      <div>
+        <h2 className="text-2xl font-bold tracking-tight">Sunete ambientale</h2>
 
-          {error && <div className="mb-4 p-3 bg-red-50 text-red-700 rounded-md text-sm">{error}</div>}
+        <p className="mt-1 text-sm text-foreground/70">
+          Folosește sunete ambientale pentru a-ți îmbunătăți concentrația și a reduce distragerile
+        </p>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {sounds.map((sound) => (
-              <Button
-                key={sound.id}
-                variant={activeSound === sound.id ? "default" : "outline"}
-                className={`h-auto flex-col items-center justify-center p-4 gap-2 ${
-                  activeSound === sound.id ? "bg-primary text-primary-foreground" : ""
-                }`}
-                onClick={() => playSound(sound.id)}
+      </div>
+
+      <div className="flex items-center gap-2 rounded-xl bg-muted/40 px-3 py-2 sm:gap-3">
+        <Label htmlFor="volume" className="mb-0 shrink-0 text-sm">
+          Volum: {volume}%
+        </Label>
+
+        <Button
+          variant="ghost"
+          size="icon"
+          onClick={handleMuteToggle}
+          aria-label={isMuted ? "Activează sunetul" : "Oprește sunetul"}
+          aria-pressed={isMuted}
+          className="h-9 w-9 shrink-0 rounded-lg transition-colors hover:bg-accent/10"
+        >
+          {isMuted ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}
+        </Button>
+
+        <Slider
+          id="volume"
+          value={[volume]}
+          onValueChange={(value) => setVolume(value[0])}
+          min={0}
+          max={100}
+          step={1}
+          disabled={isMuted}
+          className="flex-1"
+        />
+        <Volume2 className="h-4 w-4 text-foreground/60 shrink-0" />
+      </div>
+
+      {error && <div className="p-3 bg-destructive/10 text-destructive rounded-xl text-sm">{error}</div>}
+
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        {sounds.map((sound) => {
+          const isPlaying = soundRefs[sound.id] !== null
+          const isActive = activeSound === sound.id
+          return (
+            <div
+              key={sound.id}
+              className={cn(
+                "flex flex-col gap-2 rounded-xl border p-4 transition-colors duration-200",
+                isActive
+                  ? "border-accent bg-accent text-accent-foreground shadow-sm shadow-accent/25"
+                  : "border-border/60 bg-card hover:border-accent/50 hover:bg-accent/5"
+              )}
+            >
+              <button
+                type="button"
+                onClick={() => void toggleSound(sound.id)}
                 disabled={isLoading}
+                aria-pressed={isActive}
+                className="flex w-full flex-col items-start gap-2 rounded-lg text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-not-allowed disabled:opacity-60"
               >
-                <sound.icon className={`h-8 w-8 mb-2`} />
-                <div className={`font-medium text-muted-foreground`}>
-                  {sound.name}
+                <div className="flex items-center gap-2 shrink-0">
+                  <sound.icon
+                    className={cn("h-8 w-8", isActive ? "text-accent-foreground" : "text-foreground/60")}
+                  />
+                  {isActive && !isLoading && (
+                    <>
+                      <Activity className="h-3 w-3 text-accent-foreground animate-pulse" />
+                      <span className="text-[10px] font-bold tracking-tighter text-accent-foreground uppercase">
+                        Activ
+                      </span>
+
+                    </>
+
+                  )}
                 </div>
-                <p className={`text-xs text-center text-muted-foreground`}>
+
+                <div className="font-medium text-sm leading-tight shrink-0">{sound.name}</div>
+
+                <p
+                  className={cn(
+                    "text-xs break-words overflow-hidden",
+                    isActive ? "text-accent-foreground/80" : "text-foreground/70"
+                  )}
+                >
                   {sound.description}
                 </p>
-                {isLoading && activeSound === sound.id && (
-                  <div className="text-xs text-teal-100 mt-1">Se încarcă...</div>
+
+                {isLoading && isActive && (
+                  <div className="text-xs text-accent-foreground mt-1 shrink-0">Se încarcă...</div>
+
                 )}
-              </Button>
-            ))}
-          </div>
-          <div className="mt-4 text-xs text-muted-foreground text-center">
-            💡 Tip: Dacă sunetele nu pornesc, încearcă să faci clic pe pagină mai întâi (restricție browser)
-          </div>
-        </CardContent>
-      </Card>
+              </button>
+
+              <div className="mt-auto flex w-full items-center gap-2 shrink-0">
+                {isPlaying ? (
+                  <>
+                    <Label
+                      className={cn(
+                        "text-[10px] font-bold tracking-tighter uppercase shrink-0",
+                        isActive ? "text-accent-foreground/80" : "text-foreground/70"
+                      )}
+                    >
+                      Volum
+                    </Label>
+
+                    <Slider
+                      value={[soundVolumes[sound.id]]}
+                      onValueChange={(value) => {
+                        const v = value[0]
+                        setSoundVolumes((prev) => ({ ...prev, [sound.id]: v }))
+                        const audio = soundRefs[sound.id]
+                        if (audio) {
+                          audio.volume = (v / 100) * (volume / 100)
+                        }
+                      }}
+                      min={0}
+                      max={100}
+                      step={1}
+                      aria-label={`Volum ${sound.name}`}
+                      className="w-24 shrink-0"
+                    />
+                  </>
+
+                ) : (
+                  <div className="h-5 w-24 shrink-0" />
+                )}
+              </div>
+
+            </div>
+
+          )
+        })}
+      </div>
+
+      <div className="text-xs text-foreground/60 text-center">
+        Apasă pe un sunet pentru a porni redarea.
+      </div>
+
     </div>
+
   )
 }
