@@ -983,5 +983,51 @@ export function PomodoroTimer({ onComplete }: PomodoroTimerProps) {
         currentTip={currentTip}
       />
     </>
+
+  )
+}
+
+const TimerDisplay = ({
+  time,
+  total,
+  color,
+}: {
+  time: number
+  total: number
+  color: "accent" | "shortBreak" | "longBreak"
+}) => {
+  const formattedTime = (seconds: number) => {
+    const mins = Math.floor(seconds / 60)
+    const secs = seconds % 60
+    return {
+      minuteTens: Math.floor(mins / 10).toString(),
+      minuteOnes: (mins % 10).toString(),
+      secondTens: Math.floor(secs / 10).toString(),
+      secondOnes: (secs % 10).toString(),
+    }
+  }
+
+  const current = formattedTime(time)
+
+  return (
+    <div className="relative h-full w-full">
+      <ProgressRing secondsLeft={time} totalSeconds={total} color={color} />
+
+      <div className="absolute inset-0 flex items-center justify-center">
+        <div className="relative z-10 flex items-center justify-center">
+          <FlipClockDigit digit={current.minuteTens} />
+          <FlipClockDigit digit={current.minuteOnes} />
+          <div className="mx-0.5 flex items-center font-mono text-xl font-bold leading-none text-foreground/80 sm:mx-1 sm:text-2xl md:text-3xl">
+            :
+          </div>
+
+          <FlipClockDigit digit={current.secondTens} />
+          <FlipClockDigit digit={current.secondOnes} />
+        </div>
+
+      </div>
+
+    </div>
+
   )
 }
