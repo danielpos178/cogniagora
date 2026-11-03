@@ -4,6 +4,8 @@ import { useEffect, useState } from "react"
 import ReactMarkdown from "react-markdown"
 import remarkGfm from "remark-gfm"
 import rehypeRaw from "rehype-raw"
+import { rehypeSafeRaw } from "@/lib/rehype-safe-raw"
+import { markdownTableComponents } from "@/lib/markdown-table-components"
 
 interface MarkdownPreviewProps {
   content: string
@@ -18,13 +20,20 @@ export function MarkdownPreview({ content }: MarkdownPreviewProps) {
 
   if (!mounted) {
     return <div className="h-64 animate-pulse bg-muted/20 rounded-md"></div>
+
   }
 
   return (
     <div className="prose prose-sm md:prose-base dark:prose-invert max-w-none">
-      <ReactMarkdown remarkPlugins={[remarkGfm]} rehypePlugins={[rehypeRaw]}>
+      <ReactMarkdown
+        remarkPlugins={[remarkGfm]}
+        rehypePlugins={[rehypeRaw, rehypeSafeRaw]}
+        components={markdownTableComponents}
+      >
         {content}
       </ReactMarkdown>
+
     </div>
+
   )
 }
