@@ -19,7 +19,7 @@ export function DeleteAccount() {
   const [open, setOpen] = useState(false)
   const [deleting, setDeleting] = useState(false)
   const router = useRouter()
-  const supabase = createClient()
+  const supabase = useMemo(() => createClient(), [])
 
   const handleDeleteAccount = async () => {
     setDeleting(true)
