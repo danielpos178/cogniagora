@@ -90,40 +90,56 @@ export function DeleteAccount() {
               <AlertTriangle className="h-5 w-5" />
               Șterge contul
             </DialogTitle>
+
             <DialogDescription>
               Această acțiune este permanentă și nu poate fi anulată. Toate datele tale vor fi șterse definitiv.
             </DialogDescription>
+
           </DialogHeader>
 
           <div className="space-y-4 py-2">
             <div className="rounded-md bg-destructive/10 p-4 text-sm text-destructive">
               <ul className="list-disc pl-4 space-y-2">
                 <li>Toate datele personale vor fi șterse</li>
+
                 <li>Progresul va fi pierdut</li>
+
                 <li>Sarcinile și notele vor fi șterse</li>
+
                 <li>Postările din grupuri vor fi eliminate</li>
+
                 <li>Nu vei mai putea accesa contul</li>
+
               </ul>
+
             </div>
+
           </div>
 
           <DialogFooter>
             <Button variant="outline" onClick={() => setOpen(false)} disabled={deleting}>
               Anulează
             </Button>
-            <Button variant="destructive" onClick={handleDeleteAccount} disabled={deleting}>
+
+            <Button variant="destructive" onClick={() => void handleDeleteAccount()} disabled={deleting}>
               {deleting ? (
                 <>
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                   Se procesează...
                 </>
+
               ) : (
                 "Șterge definitiv contul"
               )}
             </Button>
+
           </DialogFooter>
+
         </DialogContent>
+
       </Dialog>
+
     </>
+
   )
 }
