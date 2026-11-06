@@ -59,14 +59,16 @@ export function DeleteAccount() {
         description: "Contul și toate datele au fost șterse.",
       })
 
-      // Semnează-te din client (în caz că sesiunea mai există)
       await supabase.auth.signOut()
       router.push("/login")
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error("Error deleting account:", err)
       toast({
         title: "Eroare",
-        description: err.message || "A apărut o eroare la ștergerea contului. Încearcă din nou.",
+        description:
+          err instanceof Error && err.message
+            ? err.message
+            : "A apărut o eroare la ștergerea contului. Încearcă din nou.",
         variant: "destructive",
       })
     } finally {
