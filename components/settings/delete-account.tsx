@@ -32,20 +32,26 @@ export function DeleteAccount() {
         throw new Error("Utilizator neautentificat.")
       }
 
-      /* POST userId to the API */
       const res = await fetch("/api/delete-account", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ userId: user.id }),
       })
 
-      /* Detect content-type safely */
       const isJson = res.headers.get("content-type")?.includes("application/json")
 
-      const payload = isJson ? await res.json() : { error: await res.text() }
+      const rawPayload: unknown = isJson ? await res.json() : { error: await res.text() }
+      const payload =
+        rawPayload && typeof rawPayload === "object"
+          ? (rawPayload as { error?: unknown })
+          : {}
 
       if (!res.ok) {
-        throw new Error(payload.error || "Eroare la ștergerea contului")
+        throw new Error(
+          typeof payload.error === "string" && payload.error
+            ? payload.error
+            : "Eroare la ștergerea contului",
+        )
       }
 
       toast({
