@@ -17,9 +17,8 @@ import { Footer } from "@/components/footer"
 
 const navigation = [
   { name: "Dashboard", href: "/dashboard" },
+  { name: "Grupuri", href: "/grupuri" },
   { name: "Lecții", href: "/lectii" },
-  { name: "Agenda", href: "/agenda" },
-  { name: "To Do", href: "/todo" },
   { name: "Progres", href: "/progres" },
   { name: "Unelte", href: "/unelte" },
 ]
