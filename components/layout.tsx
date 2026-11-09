@@ -54,7 +54,6 @@ function Header({ hideNavigation }: { hideNavigation?: boolean }) {
     return () => subscription.unsubscribe()
   }, [supabase.auth])
 
-  // Only show navigation if user is authenticated and hideNavigation is false
   const showNavigation = user && !hideNavigation
 
   return (
