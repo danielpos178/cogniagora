@@ -43,7 +43,7 @@ function Header({ hideNavigation }: { hideNavigation?: boolean }) {
       setLoading(false)
     }
 
-    getUser()
+    void getUser()
 
     const {
       data: { subscription },
