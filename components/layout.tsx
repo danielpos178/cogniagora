@@ -64,20 +64,23 @@ function Header({ hideNavigation }: { hideNavigation?: boolean }) {
             <div className="h-8 w-8 bg-primary rounded-sm flex items-center justify-center">
               <LogoSvg className="h-5 w-5 text-primary-foreground" />
             </div>
-            <span className="font-bold text-xl hidden md:inline-block">NeuroLearn</span>
+
+            <span className="font-bold text-xl hidden md:inline-block">CogniSpace</span>
+
           </Link>
+
         </div>
 
-        {/* Mobile menu button - only show if authenticated */}
         {showNavigation && (
           <div className="flex md:hidden flex-1 justify-end">
             <Button variant="ghost" size="icon" onClick={() => setMobileMenuOpen(!mobileMenuOpen)}>
               {mobileMenuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
             </Button>
+
           </div>
+
         )}
 
-        {/* Desktop navigation - only show if authenticated */}
         {showNavigation && (
           <nav className="hidden md:flex flex-1 items-center space-x-4 px-4">
             {navigation.map((item) => (
