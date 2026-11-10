@@ -112,13 +112,16 @@ function Header({ hideNavigation }: { hideNavigation?: boolean }) {
                   <Button className="bg-accent hover:bg-accent/90 text-accent-foreground transition-all">
                     Conectare
                   </Button>
+
                 </Link>
+
               </motion.div>
+
             ))}
         </div>
+
       </div>
 
-      {/* Mobile navigation - only show if authenticated */}
       {showNavigation && mobileMenuOpen && (
         <div className="md:hidden">
           <div className="space-y-1 px-4 pb-3 pt-2">
