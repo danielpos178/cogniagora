@@ -160,7 +160,9 @@ export default function Layout({ children, hideNavigation }: LayoutProps) {
     <div className="flex min-h-screen flex-col">
       <Header hideNavigation={hideNavigation} />
       <main className="flex-1">{children}</main>
+
       <Footer />
     </div>
+
   )
 }
