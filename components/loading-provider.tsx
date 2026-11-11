@@ -1,6 +1,6 @@
 "use client"
 
-import { createContext, useContext, useState, useEffect, type ReactNode } from "react"
+import { createContext, useContext, useState, type ReactNode } from "react"
 import { LoadingSplash } from "./loading-splash"
 
 interface LoadingContextType {
@@ -12,18 +12,13 @@ const LoadingContext = createContext<LoadingContextType | undefined>(undefined)
 
 export function LoadingProvider({ children }: { children: ReactNode }) {
   const [isLoading, setIsLoading] = useState(false)
-  const [isMounted, setIsMounted] = useState(false)
-
-  // Fix hydration issues by only rendering client-side
-  useEffect(() => {
-    setIsMounted(true)
-  }, [])
 
   return (
     <LoadingContext.Provider value={{ isLoading, setIsLoading }}>
-      {isMounted && isLoading && <LoadingSplash />}
+      {isLoading && <LoadingSplash />}
       {children}
     </LoadingContext.Provider>
+
   )
 }
 
