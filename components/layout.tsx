@@ -138,11 +138,15 @@ function Header({ hideNavigation }: { hideNavigation?: boolean }) {
               >
                 {item.name}
               </Link>
+
             ))}
           </div>
+
         </div>
+
       )}
     </header>
+
   )
 }
 
