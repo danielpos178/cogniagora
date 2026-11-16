@@ -1,75 +1,89 @@
 import { createClient } from "@/lib/supabase/server"
 import { NextResponse } from "next/server"
+import type { Tables } from "@/types/supabase"
+import { validateTopics } from "@/lib/group-topics"
+import { parseJsonObject } from "@/lib/api-body"
 
-export async function GET(request: Request, { params }: { params: Promise<{ id: string }> }) {
+interface GroupMember {
+  id: string
+  user_id: string
+  role: string
+  joined_at: string
+  profile?: {
+    id: string
+    full_name: string | null
+    first_name: string | null
+    last_name: string | null
+    xp: number | null
+    streak: number | null
+    learning_style: string | null
+  } | null
+}
+
+type GroupWithMembers = Tables<"groups">["Row"] & {
+  members: GroupMember[]
+}
+
+const UUID_RE =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+const POSTS_LIMIT = 50
+
+function fallbackName(userId: string) {
+  return `Utilizator ${userId.substring(0, 4)}`
+}
+
+export async function GET(_request: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
+  if (!UUID_RE.test(id)) {
+    return NextResponse.json({ error: "Identificator de grup invalid." }, { status: 400 })
+  }
   const supabase = await createClient()
 
   const {
     data: { user },
   } = await supabase.auth.getUser()
   if (!user) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+    return NextResponse.json({ error: "Neautentificat." }, { status: 401 })
   }
 
-  // Fetch the group with all its members
-  const { data: group, error } = await supabase
+  const { data: groupData, error } = await supabase
     .from("groups")
     .select(`
-      *,
+      id, name, description, topics, is_private, created_by, created_at, updated_at,
       members:group_members(
-        id,
-        user_id,
-        role,
-        joined_at
+        id, user_id, role, joined_at,
+        profiles (
+          id, full_name, first_name, last_name, xp, streak, learning_style
+        )
       )
     `)
     .eq("id", id)
     .single()
 
-  if (error) {
+  if (error || !groupData) {
+    const code = (error as { code?: string } | null)?.code
+    if (code === "PGRST116") {
+      return NextResponse.json({ error: "Grupul nu a fost găsit." }, { status: 404 })
+    }
     console.error("Error fetching group:", error)
-    return NextResponse.json({ error: "Failed to fetch group" }, { status: 500 })
+    return NextResponse.json({ error: "Nu s-a putut încărca grupul." }, { status: 500 })
   }
 
-  // Check if the user is a member of the group
-  const isMember = group.members.some((member: any) => member.user_id === user.id)
+  const group = groupData as unknown as GroupWithMembers & Record<string, unknown>
+
+  const isMember = group.members?.some((member) => member.user_id === user.id) ?? false
   if (!isMember && group.is_private) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 403 })
+    return NextResponse.json(
+      { error: "Acest grup este privat și nu ești membru." },
+      { status: 403 },
+    )
   }
 
-  // Get all user_ids from group members
-  const memberUserIds = group.members.map((member: any) => member.user_id)
+  const memberUserIds = group.members.map((member) => member.user_id)
 
-  // Fetch profiles data for all group members
-  const { data: profilesData, error: profilesError } = await supabase
-    .from("profiles")
-    .select(`
-      id,
-      full_name,
-      first_name,
-      last_name,
-      xp,
-      streak,
-      learning_style
-    `)
-    .in("id", memberUserIds)
-
-  if (profilesError) {
-    console.error("Error fetching profiles:", profilesError)
-    return NextResponse.json({ error: "Failed to fetch profiles" }, { status: 500 })
-  }
-
-  // Create a map of user_id to profile data for easier access
-  const profilesMap: Record<string, any> = {}
-  profilesData.forEach((profile) => {
-    profilesMap[profile.id] = profile
-  })
-
-  // Fetch completed lessons count for each user
   const { data: lessonsData, error: lessonsError } = await supabase
     .from("lesson_progress")
-    .select("user_id, lesson_id")
+    .select("user_id")
     .in("user_id", memberUserIds)
     .eq("completed", true)
 
@@ -77,82 +91,81 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
     console.error("Error fetching lessons data:", lessonsError)
   }
 
-  // Create a map of user_id to lessons completed
   const lessonsCompletedMap: Record<string, number> = {}
-  if (lessonsData) {
-    lessonsData.forEach((item: any) => {
-      if (!lessonsCompletedMap[item.user_id]) {
-        lessonsCompletedMap[item.user_id] = 0
-      }
-      lessonsCompletedMap[item.user_id]++
-    })
+  for (const item of lessonsData ?? []) {
+    lessonsCompletedMap[item.user_id] = (lessonsCompletedMap[item.user_id] ?? 0) + 1
   }
 
-  // Fetch group posts if they exist
   const { data: postsData, error: postsError } = await supabase
     .from("group_posts")
-    .select(`
-      id,
-      content,
-      created_at,
-      user_id,
-      likes,
-      comments
-    `)
+    .select("id, content, created_at, user_id, likes, comments")
     .eq("group_id", id)
     .order("created_at", { ascending: false })
+    .limit(POSTS_LIMIT)
 
   if (postsError) {
     console.error("Error fetching group posts:", postsError)
   }
 
-  // Enhance members data with profile information
-  const membersWithProfiles = group.members.map((member: any) => {
-    const profile = profilesMap[member.user_id] || {}
+  const posts = postsData ?? []
+
+  const likedPostIds = new Set<string>()
+  if (posts.length > 0) {
+    const { data: likesData, error: likesError } = await supabase
+      .from("group_post_likes")
+      .select("post_id")
+      .eq("user_id", user.id)
+      .in("post_id", posts.map((p) => p.id))
+    if (likesError) {
+      console.error("Error fetching post likes:", likesError)
+    }
+    likesData?.forEach((l) => likedPostIds.add(l.post_id))
+  }
+
+  const membersWithProfiles = group.members.map((member) => ({
+    ...member,
+    profile: {
+      full_name: member.profile?.full_name || fallbackName(member.user_id),
+      first_name: member.profile?.first_name,
+      last_name: member.profile?.last_name,
+      xp: member.profile?.xp || 0,
+      streak: member.profile?.streak || 0,
+      learning_style: member.profile?.learning_style,
+    },
+  }))
+
+  const leaderboardData = group.members.map((member) => ({
+    userId: member.user_id,
+    name: member.profile?.full_name || fallbackName(member.user_id),
+    full_name: member.profile?.full_name,
+    xp: member.profile?.xp || 0,
+    streak: member.profile?.streak || 0,
+    lessonsCompleted: lessonsCompletedMap[member.user_id] || 0,
+  }))
+
+  const profilesMap = new Map<string, GroupMember["profile"]>()
+  for (const member of group.members) {
+    if (member.profile) profilesMap.set(member.user_id, member.profile)
+  }
+
+  const postsWithAuthors = posts.map((post) => {
+    const profile = profilesMap.get(post.user_id)
     return {
-      ...member,
-      profile: {
-        full_name: profile.full_name || `Utilizator ${member.user_id.substring(0, 4)}`,
-        first_name: profile.first_name,
-        last_name: profile.last_name,
-        xp: profile.xp || 0,
-        streak: profile.streak || 0,
-        learning_style: profile.learning_style,
+      ...post,
+      user_liked: likedPostIds.has(post.id),
+      author: {
+        id: post.user_id,
+        name: profile?.full_name || fallbackName(post.user_id),
+        learning_style: profile?.learning_style ?? null,
       },
     }
   })
 
-  // Prepare leaderboard data
-  const leaderboardData = memberUserIds.map((userId) => {
-    const profile = profilesMap[userId] || {}
-    return {
-      userId,
-      name: profile.full_name || `Utilizator ${userId.substring(0, 4)}`,
-      full_name: profile.full_name,
-      xp: profile.xp || 0,
-      streak: profile.streak || 0,
-      lessonsCompleted: lessonsCompletedMap[userId] || 0,
-    }
-  })
-
-  // Enhance posts with author information
-  const postsWithAuthors = postsData
-    ? postsData.map((post: any) => {
-        const profile = profilesMap[post.user_id] || {}
-        return {
-          ...post,
-          author: {
-            id: post.user_id,
-            name: profile.full_name || `Utilizator ${post.user_id.substring(0, 4)}`,
-            learning_style: profile.learning_style,
-          },
-        }
-      })
-    : []
-
   return NextResponse.json({
     group: {
       ...group,
+
+      invite_code: isMember ? ((group as { invite_code?: string }).invite_code ?? null) : null,
       members: membersWithProfiles,
     },
     leaderboard: leaderboardData,
@@ -163,85 +176,111 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
 
 export async function PUT(request: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
+  if (!UUID_RE.test(id)) {
+    return NextResponse.json({ error: "Identificator de grup invalid." }, { status: 400 })
+  }
   const supabase = await createClient()
 
   const {
     data: { user },
   } = await supabase.auth.getUser()
   if (!user) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+    return NextResponse.json({ error: "Neautentificat." }, { status: 401 })
   }
 
   try {
-    const { name, description, isPrivate } = await request.json()
+    const body = (await parseJsonObject(request)) ?? {}
+    const name = typeof body.name === "string" ? body.name.trim() : ""
+    const description =
+      typeof body.description === "string" ? body.description.trim() : ""
+    const isPrivate = body.isPrivate === false ? false : true
 
-    // Verifică dacă utilizatorul este admin
-    const { data: membership, error: membershipError } = await supabase
-      .from("group_members")
-      .select("role")
-      .eq("group_id", id)
-      .eq("user_id", user.id)
-      .single()
-
-    if (membershipError || membership.role !== "admin") {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 403 })
+    if (!name) {
+      return NextResponse.json({ error: "Numele grupului este obligatoriu." }, { status: 400 })
+    }
+    if (name.length > 120) {
+      return NextResponse.json(
+        { error: "Numele grupului poate avea cel mult 120 de caractere." },
+        { status: 400 },
+      )
+    }
+    if (description.length > 1000) {
+      return NextResponse.json(
+        { error: "Descrierea poate avea cel mult 1000 de caractere." },
+        { status: 400 },
+      )
     }
 
-    const { data: group, error } = await supabase
-      .from("groups")
-      .update({
-        name,
-        description,
-        is_private: isPrivate,
-      })
-      .eq("id", id)
-      .select()
-      .single()
+    const topicsResult = validateTopics(body.topics)
+    if (!topicsResult.ok) {
+      return NextResponse.json({ error: topicsResult.error }, { status: 400 })
+    }
+
+    let { data: group, error } = await supabase.rpc("update_group", {
+      p_group_id: id,
+      p_name: name,
+      p_description: description || null,
+      p_is_private: isPrivate,
+      p_topics: topicsResult.topics,
+    } as never)
+
+    if (error && (error as { code?: string }).code === "PGRST202") {
+      console.warn("update_group topics overload not deployed yet; updating without topics")
+      ;({ data: group, error } = await supabase.rpc("update_group", {
+        p_group_id: id,
+        p_name: name,
+        p_description: description || null,
+        p_is_private: isPrivate,
+      }))
+    }
 
     if (error) {
+      const code = (error as { code?: string }).code
+      if (code === "42501") {
+        return NextResponse.json(
+          { error: "Doar proprietarul sau administratorii grupului pot face această modificare." },
+          { status: 403 },
+        )
+      }
       console.error("Error updating group:", error)
-      return NextResponse.json({ error: "Failed to update group" }, { status: 500 })
+      return NextResponse.json({ error: "Grupul nu a putut fi actualizat." }, { status: 500 })
     }
 
     return NextResponse.json({ group })
   } catch (error) {
     console.error("Error processing request:", error)
-    return NextResponse.json({ error: "Invalid request" }, { status: 400 })
+    return NextResponse.json({ error: "Cerere invalidă." }, { status: 400 })
   }
 }
 
-export async function DELETE(request: Request, { params }: { params: Promise<{ id: string }> }) {
+export async function DELETE(_request: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
+  if (!UUID_RE.test(id)) {
+    return NextResponse.json({ error: "Identificator de grup invalid." }, { status: 400 })
+  }
   const supabase = await createClient()
 
   const {
     data: { user },
   } = await supabase.auth.getUser()
   if (!user) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+    return NextResponse.json({ error: "Neautentificat." }, { status: 401 })
   }
 
-  // Verifică dacă utilizatorul este creatorul grupului
-  const { data: group, error: groupError } = await supabase
-    .from("groups")
-    .select("created_by")
-    .eq("id", id)
-    .single()
-
-  if (groupError) {
-    console.error("Error fetching group:", groupError)
-    return NextResponse.json({ error: "Failed to fetch group" }, { status: 500 })
-  }
-
-  if (group.created_by !== user.id) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 403 })
-  }
-
-  const { error } = await supabase.from("groups").delete().eq("id", id)
+  const { error } = await supabase.rpc("delete_group", {
+    p_group_id: id,
+  })
 
   if (error) {
+    const code = (error as { code?: string }).code
+    if (code === "42501") {
+      return NextResponse.json(
+        { error: "Doar proprietarul grupului poate șterge grupul." },
+        { status: 403 },
+      )
+    }
     console.error("Error deleting group:", error)
-    return NextResponse.json({ error: "Failed to delete group" }, { status: 500 })
+    return NextResponse.json({ error: "Grupul nu a putut fi șters." }, { status: 500 })
   }
 
   return NextResponse.json({ success: true })
