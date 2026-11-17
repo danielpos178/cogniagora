@@ -122,50 +122,62 @@ export async function PUT(request: NextRequest) {
       data: { user },
     } = await supabase.auth.getUser()
     if (!user) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+      return NextResponse.json({ error: "Neautentificat." }, { status: 401 })
     }
 
-    const { groupId, userId, role } = await request.json()
+    const body = (await parseJsonObject(request)) ?? {}
+    const groupId = typeof body.groupId === "string" ? body.groupId : ""
+    const userId = typeof body.userId === "string" ? body.userId : ""
+    const role = typeof body.role === "string" ? body.role : ""
 
-    // Verificăm dacă utilizatorul curent este admin în grup
-    const { data: adminCheck } = await supabase
-      .from("group_members")
-      .select("*")
-      .eq("group_id", groupId)
-      .eq("user_id", user.id)
-      .eq("role", "admin")
-      .single()
-
-    if (!adminCheck) {
-      return NextResponse.json({ error: "Forbidden: Only group admins can update member roles" }, { status: 403 })
+    if (!UUID_RE.test(groupId) || !UUID_RE.test(userId)) {
+      return NextResponse.json({ error: "Identificatori invalizi." }, { status: 400 })
+    }
+    if (!(ASSIGNABLE_ROLES as readonly string[]).includes(role)) {
+      return NextResponse.json({ error: "Rol invalid." }, { status: 400 })
     }
 
-    // Actualizăm rolul membrului
-    const { data, error } = await supabase
-      .from("group_members")
-      .update({ role })
-      .eq("group_id", groupId)
-      .eq("user_id", userId)
-      .select()
-      .single()
+    const forbidden = await callerMustBeElevated(supabase, groupId, user.id)
+    if (forbidden) return forbidden
 
-    if (error) throw error
+    const targetRole = await getRole(supabase, groupId, userId)
+    if (!targetRole) {
+      return NextResponse.json({ error: "Utilizatorul nu este membru al grupului." }, { status: 404 })
+    }
 
-    return NextResponse.json({ data })
-  } catch (error: any) {
+    if (role === "member" && targetRole === "admin") {
+      const elevated = await countElevated(supabase, groupId)
+      if (elevated.length === 1 && elevated[0].user_id === userId) {
+        return NextResponse.json(
+          { error: "Nu poți retrograda ultimul administrator al grupului." },
+          { status: 403 },
+        )
+      }
+    }
+
+    const { error } = await supabase.rpc("update_group_member_role", {
+      p_group_id: groupId,
+      p_user_id: userId,
+      p_role: role,
+    })
+
+    if (error) return rpcError(error, "Rolul nu a putut fi modificat.")
+
+    return NextResponse.json({ success: true })
+  } catch (error) {
     console.error("Error updating group member:", error)
-    return NextResponse.json({ error: error.message }, { status: 500 })
+    return NextResponse.json({ error: "Rolul nu a putut fi modificat." }, { status: 500 })
   }
 }
 
 export async function DELETE(request: NextRequest) {
   const supabase = await createClient()
   const url = new URL(request.url)
-  const groupId = url.searchParams.get("groupId")
-  const userId = url.searchParams.get("userId")
+  const groupId = url.searchParams.get("groupId") ?? ""
+  const userId = url.searchParams.get("userId") ?? ""
 
-  if (!groupId || !userId) {
-    return NextResponse.json({ error: "Missing required parameters" }, { status: 400 })
+  if (!UUID_RE.test(groupId) || !UUID_RE.test(userId)) {
+    return NextResponse.json({ error: "Identificatori invalizi." }, { status: 400 })
   }
 
   try {
@@ -173,39 +185,41 @@ export async function DELETE(request: NextRequest) {
       data: { user },
     } = await supabase.auth.getUser()
     if (!user) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+      return NextResponse.json({ error: "Neautentificat." }, { status: 401 })
     }
 
-    // Dacă utilizatorul încearcă să se șteargă pe sine, permitem
-    if (userId === user.id) {
-      const { error } = await supabase.from("group_members").delete().eq("group_id", groupId).eq("user_id", userId)
+    const isSelf = userId === user.id
 
-      if (error) throw error
-
-      return NextResponse.json({ success: true })
+    if (!isSelf) {
+      const forbidden = await callerMustBeElevated(supabase, groupId, user.id)
+      if (forbidden) return forbidden
     }
 
-    // Altfel, verificăm dacă utilizatorul curent este admin
-    const { data: adminCheck } = await supabase
-      .from("group_members")
-      .select("*")
-      .eq("group_id", groupId)
-      .eq("user_id", user.id)
-      .eq("role", "admin")
-      .single()
-
-    if (!adminCheck) {
-      return NextResponse.json({ error: "Forbidden: Only group admins can remove members" }, { status: 403 })
+    const targetRole = await getRole(supabase, groupId, userId)
+    if (!targetRole) {
+      return NextResponse.json({ error: "Utilizatorul nu este membru al grupului." }, { status: 404 })
     }
 
-    // Ștergem membrul
-    const { error } = await supabase.from("group_members").delete().eq("group_id", groupId).eq("user_id", userId)
+    if (isElevated(targetRole) && targetRole !== "owner") {
+      const elevated = await countElevated(supabase, groupId)
+      if (elevated.length === 1 && elevated[0].user_id === userId) {
+        return NextResponse.json(
+          { error: "Nu poți elimina ultimul administrator al grupului." },
+          { status: 403 },
+        )
+      }
+    }
 
-    if (error) throw error
+    const { error } = await supabase.rpc("remove_group_member", {
+      p_group_id: groupId,
+      p_user_id: userId,
+    })
+
+    if (error) return rpcError(error, "Membrul nu a putut fi eliminat.")
 
     return NextResponse.json({ success: true })
-  } catch (error: any) {
+  } catch (error) {
     console.error("Error removing group member:", error)
-    return NextResponse.json({ error: error.message }, { status: 500 })
+    return NextResponse.json({ error: "Membrul nu a putut fi eliminat." }, { status: 500 })
   }
 }
