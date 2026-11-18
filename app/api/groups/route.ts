@@ -1,14 +1,16 @@
 import { createClient } from "@/lib/supabase/server"
 import { NextResponse } from "next/server"
+import { validateTopics } from "@/lib/group-topics"
+import { parseJsonObject } from "@/lib/api-body"
 
-export async function GET(request: Request) {
+export async function GET() {
   const supabase = await createClient()
 
   const {
     data: { user },
   } = await supabase.auth.getUser()
   if (!user) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+    return NextResponse.json({ error: "Neautentificat." }, { status: 401 })
   }
 
   const { data: userGroups, error: userGroupsError } = await supabase
