@@ -20,7 +20,7 @@ export async function GET() {
 
   if (userGroupsError) {
     console.error("Error fetching user groups:", userGroupsError)
-    return NextResponse.json({ error: "Failed to fetch user groups" }, { status: 500 })
+    return NextResponse.json({ error: "Nu s-au putut încărca grupurile." }, { status: 500 })
   }
 
   const groupIds = userGroups.map((group) => group.group_id)
