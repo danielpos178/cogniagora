@@ -32,7 +32,7 @@ export async function GET() {
   const { data: groups, error: groupsError } = await supabase
     .from("groups")
     .select(`
-      *,
+      id, name, description, topics, is_private, created_by, created_at, updated_at,
       members:group_members(
         user_id,
         role,
