@@ -58,35 +58,63 @@ export async function POST(request: Request) {
     data: { user },
   } = await supabase.auth.getUser()
   if (!user) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+    return NextResponse.json({ error: "Neautentificat." }, { status: 401 })
   }
 
   try {
-    const { name, description, isPrivate } = await request.json()
+    const body = (await parseJsonObject(request)) ?? {}
+
+    const name = typeof body.name === "string" ? body.name.trim() : ""
+    const description =
+      typeof body.description === "string" ? body.description.trim() : ""
+
+    const isPrivate = body.isPrivate === false ? false : true
 
     if (!name) {
-      return NextResponse.json({ error: "Group name is required" }, { status: 400 })
+      return NextResponse.json({ error: "Numele grupului este obligatoriu." }, { status: 400 })
+    }
+    if (name.length > 120) {
+      return NextResponse.json(
+        { error: "Numele grupului poate avea cel mult 120 de caractere." },
+        { status: 400 },
+      )
+    }
+    if (description.length > 1000) {
+      return NextResponse.json(
+        { error: "Descrierea poate avea cel mult 1000 de caractere." },
+        { status: 400 },
+      )
     }
 
-    const { data: group, error } = await supabase
-      .from("groups")
-      .insert({
-        name,
-        description,
-        created_by: user.id,
-        is_private: isPrivate || false,
-      })
-      .select()
-      .single()
+    const topicsResult = validateTopics(body.topics)
+    if (!topicsResult.ok) {
+      return NextResponse.json({ error: topicsResult.error }, { status: 400 })
+    }
+
+    let { data: group, error } = await supabase.rpc("create_group", {
+      p_name: name,
+      p_description: description || null,
+      p_is_private: isPrivate,
+      p_topics: topicsResult.topics,
+    } as never)
+
+    if (error && (error as { code?: string }).code === "PGRST202") {
+      console.warn("create_group topics overload not deployed yet; creating without topics")
+      ;({ data: group, error } = await supabase.rpc("create_group", {
+        p_name: name,
+        p_description: description || null,
+        p_is_private: isPrivate,
+      }))
+    }
 
     if (error) {
       console.error("Error creating group:", error)
-      return NextResponse.json({ error: "Failed to create group" }, { status: 500 })
+      return NextResponse.json({ error: "Nu s-a putut crea grupul." }, { status: 500 })
     }
 
-    return NextResponse.json({ group })
+    return NextResponse.json({ group }, { status: 201 })
   } catch (error) {
     console.error("Error processing request:", error)
-    return NextResponse.json({ error: "Invalid request" }, { status: 400 })
+    return NextResponse.json({ error: "Cerere invalidă." }, { status: 400 })
   }
 }
