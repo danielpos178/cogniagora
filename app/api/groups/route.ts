@@ -45,7 +45,7 @@ export async function GET() {
 
   if (groupsError) {
     console.error("Error fetching groups:", groupsError)
-    return NextResponse.json({ error: "Failed to fetch groups" }, { status: 500 })
+    return NextResponse.json({ error: "Nu s-au putut încărca grupurile." }, { status: 500 })
   }
 
   return NextResponse.json({ groups })
