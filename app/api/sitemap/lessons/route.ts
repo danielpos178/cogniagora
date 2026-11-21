@@ -5,7 +5,6 @@ export async function GET() {
   try {
     const supabase = await createClient()
 
-    // Obținem toate lecțiile
     const { data: lessons } = await supabase
       .from("lessons")
       .select("id, title, updated_at")
@@ -15,8 +14,7 @@ export async function GET() {
       return NextResponse.json({ error: "Nu s-au putut obține lecțiile" }, { status: 500 })
     }
 
-    // Generăm sitemap XML
-    const baseUrl = process.env.SITE_URL || "https://neuro-learn.vercel.app"
+    const baseUrl = process.env.SITE_URL || "https://cognispace.vercel.app"
 
     const xml = `<?xml version="1.0" encoding="UTF-8"?>
     <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
