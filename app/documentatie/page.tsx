@@ -10,516 +10,241 @@ export default function DocumentationPage() {
         <div className="flex items-center gap-2 mb-2">
           <Code className="h-6 w-6 text-accent" />
           <h1 className="text-3xl font-bold">Documentație Tehnică</h1>
+
         </div>
+
         <p className="text-muted-foreground mb-8">
-          Documentație tehnică pentru dezvoltatori și administratori ai platformei NeuroLearn
+          Documentație tehnică actualizată pentru starea curentă a platformei CogniSpace
         </p>
 
         <Tabs defaultValue="architecture" className="space-y-4">
           <TabsList className="grid grid-cols-2 md:grid-cols-4 lg:w-[600px]">
             <TabsTrigger value="architecture">Arhitectură</TabsTrigger>
-            <TabsTrigger value="api">API</TabsTrigger>
+
+            <TabsTrigger value="api">API & Rute</TabsTrigger>
+
             <TabsTrigger value="database">Bază de date</TabsTrigger>
+
             <TabsTrigger value="deployment">Deployment</TabsTrigger>
+
           </TabsList>
 
           <TabsContent value="architecture">
             <Card>
               <CardHeader>
                 <CardTitle>Arhitectura aplicației</CardTitle>
+
               </CardHeader>
+
               <CardContent className="space-y-4">
                 <div className="prose dark:prose-invert max-w-none">
                   <h3>Prezentare generală</h3>
+
                   <p>
-                    NeuroLearn este construit folosind Next.js 14 cu App Router, oferind o aplicație full-stack modernă
-                    cu rendering hibrid (SSR, SSG și CSR). Aplicația folosește Supabase pentru autentificare, bază de
-                    date și storage.
+                    CogniSpace este o platformă educațională modernă construită cu <strong>Next.js 16 (App Router)</strong>, React 19 și TypeScript. Utilizează randare hibridă (SSR/CSR), randare reactivă și Supabase pentru backend, autentificare, stocare și baze de date PostgreSQL.
                   </p>
 
                   <h3>Structura proiectului</h3>
-                  <pre className="bg-muted p-4 rounded-md overflow-auto">
+
+                  <pre className="bg-muted p-4 rounded-md overflow-auto text-sm">
                     {`
-/app                  # Directorul principal pentru App Router
-  /api                # API Routes pentru funcționalități server-side
-  /dashboard          # Pagina principală a utilizatorului autentificat
-  /lectii             # Pagini pentru lecții și conținut educațional
-  /progres            # Pagini pentru vizualizarea progresului
-  /unelte             # Instrumente de învățare (Pomodoro, etc.)
-  /setari             # Setări utilizator
-  /grupuri            # Funcționalități pentru grupuri de studiu
-  /todo               # Sistem de management al sarcinilor
-  /layout.tsx         # Layout principal al aplicației
-  /page.tsx           # Pagina de start
+/app                  # Directorul principal pentru App Router (pagini, rute API, layout-uri)
+  /api                # Endpoint-uri API (grupuri, lecții, admin, sunete)
+  /dashboard          # Panou de control principal și activitate recentă
+  /lectii             # Catalogul de lecții și vizualizator de conținut ([id])
+  /progres            # Statistici, grafice de activitate, insigne și streaks
+  /unelte             # Instrumente de studiu (Pomodoro, sunete ambientale, etc.)
+  /setari             # Setări cont utilizator și ștergere cont
+  /grupuri            # Comunitate, grupuri de studiu și coduri de invitație
+  /todo               # Management task-uri (Kanban & Calendar)
+  /agenda             # Obiective de studiu și jurnal de reflecție
+  /quiz               # Test interactiv pentru determinarea stilului de învățare
 
 /components           # Componente React reutilizabile
-  /ui                 # Componente UI de bază (shadcn/ui)
-  /dashboard          # Componente specifice dashboard-ului
-  /lessons            # Componente pentru afișarea lecțiilor
-  /tools              # Componente pentru unelte de învățare
-  /progress           # Componente pentru vizualizarea progresului
+  /ui                 # Componente bazate pe shadcn/ui & Radix UI
+  /dashboard          # Widget-uri pentru dashboard (stats, quote, task-uri)
+  /lessons            # Carduri lecții, conținut și marcare ca finalizat
+  /progress           # Grafice de activitate și afișare serie (streak)
+  /settings           # Gestionare profil și ștergere cont
 
-/lib                  # Utilități și funcții helper
-  /supabase           # Configurare și utilități Supabase
-  /utils              # Funcții utilitare generale
+/lib                  # Utilități și logici de business
+  /supabase           # Clienți Supabase (browser, server, proxy)
+  /utils              # Calculatoare de nivel XP, streaks, performanță
 
-
-/public               # Fișiere statice (imagini, fonturi, etc.)
+/public               # Fișiere statice, PWA manifest, service-worker.js, sunete ambientale
                     `}
                   </pre>
 
-                  <h3>Tehnologii principale</h3>
+                  <h3>Stack tehnologic</h3>
+
                   <ul>
                     <li>
-                      <strong>Frontend:</strong> React, Next.js, TailwindCSS, shadcn/ui, Framer Motion
+                      <strong>Frontend:</strong> React 19, Next.js 16, TailwindCSS, shadcn/ui, Framer Motion
                     </li>
+
                     <li>
-                      <strong>Backend:</strong> Next.js API Routes, Supabase Functions
+                      <strong>Backend & Bază de date:</strong> Next.js Server Actions / API Routes, Supabase (PostgreSQL, RLS)
                     </li>
+
                     <li>
-                      <strong>Bază de date:</strong> PostgreSQL (via Supabase)
+                      <strong>Autentificare:</strong> Supabase Auth (@supabase/ssr)
                     </li>
+
                     <li>
-                      <strong>Autentificare:</strong> Supabase Auth
+                      <strong>Pivoti de gamification:</strong> Sistem XP, Niveluri calculate (150 XP / nivel), Serii (Streaks), Insigne (Badges)
                     </li>
+
                     <li>
-                      <strong>Deployment:</strong> Vercel
+                      <strong>PWA:</strong> Service Worker înregistrat pentru funcționalitate offline și cache
+
                     </li>
+
                   </ul>
+
                 </div>
+
               </CardContent>
+
             </Card>
+
           </TabsContent>
 
           <TabsContent value="api">
             <Card>
               <CardHeader>
-                <CardTitle>Documentație API</CardTitle>
+                <CardTitle>Rute API și Endpoint-uri</CardTitle>
+
               </CardHeader>
+
               <CardContent className="space-y-4">
                 <div className="prose dark:prose-invert max-w-none">
-                  <h3>Endpoints API</h3>
+                  <h3>End-point-uri active</h3>
 
-                  <p>Aplicația NeuroLearn oferă următoarele endpoint-uri API pentru interacțiunea cu datele:</p>
+                  <p>Aplicația utilizează atât Server Actions directe către Supabase, cât și rute API dedicate:</p>
 
-                  <h4>Lecții</h4>
+                  <h4>Admin & Utilitare</h4>
+
                   <ul>
-                    <li>
-                      <code>GET /api/lessons</code> - Obține lista de lecții disponibile
-                    </li>
-                    <li>
-                      <code>GET /api/lessons/[path]</code> - Obține detalii despre o lecție specifică
-                    </li>
-                    <li>
-                      <code>GET /api/lessons/content</code> - Obține conținutul lecțiilor
-                    </li>
-                    <li>
-                      <code>POST /api/admin/lessons</code> - Adaugă o lecție nouă (doar admin)
-                    </li>
-                    <li>
-                      <code>PUT /api/admin/lessons/[id]</code> - Actualizează o lecție (doar admin)
-                    </li>
-                    <li>
-                      <code>DELETE /api/admin/lessons/[id]</code> - Șterge o lecție (doar admin)
-                    </li>
+                    <li><code>GET/POST /api/admin/lessons</code> - Gestionare lecții pentru administratori</li>
+                    <li><code>DELETE /api/admin/lessons/[id]</code> - Ștergere lecții</li>
+                    <li><code>POST /api/admin/delete-user</code> - Ștergere completă utilizator</li>
+                    <li><code>POST /api/delete-account</code> - Ștergere cont din setări</li>
                   </ul>
 
-                  <h4>Grupuri</h4>
+                  <h4>Grupuri și Comunitate</h4>
+
                   <ul>
-                    <li>
-                      <code>GET /api/groups</code> - Obține grupurile utilizatorului
-                    </li>
-                    <li>
-                      <code>POST /api/groups</code> - Creează un grup nou
-                    </li>
-                    <li>
-                      <code>GET /api/groups/[id]</code> - Obține detalii despre un grup specific
-                    </li>
-                    <li>
-                      <code>PUT /api/groups/[id]</code> - Actualizează un grup
-                    </li>
-                    <li>
-                      <code>DELETE /api/groups/[id]</code> - Șterge un grup
-                    </li>
-                    <li>
-                      <code>POST /api/groups/join</code> - Alătură-te unui grup folosind codul de invitație
-                    </li>
-                    <li>
-                      <code>GET /api/groups/members</code> - Obține membrii unui grup
-                    </li>
+                    <li><code>GET/POST /api/groups</code> - Listare și creare grupuri de studiu</li>
+                    <li><code>GET/PUT/DELETE /api/groups/[id]</code> - Detalii, actualizare și ștergere grup</li>
+                    <li><code>POST /api/groups/join</code> - Alăturare grup pe baza codului de invitație</li>
+                    <li><code>GET /api/groups/members</code> - Gestiune membri grup</li>
                   </ul>
 
-                  <h4>Sunete</h4>
+                  <h4>Conținut și Sunete</h4>
+
                   <ul>
-                    <li>
-                      <code>GET /api/sounds/[type]</code> - Obține sunetele pentru un anumit tip
-                    </li>
+                    <li><code>GET /api/lessons/[path]</code> - Încărcare conținut lecție</li>
+                    <li><code>GET /api/sitemap/lessons</code> - Sitemap XML dinamic pentru lecții</li>
                   </ul>
 
-                  <h3>Autentificare API</h3>
+                  <h3>Securitate</h3>
+
                   <p>
-                    Toate endpoint-urile API sunt protejate prin middleware-ul de autentificare. Cererile trebuie să
-                    includă un token valid de sesiune Supabase, care este gestionat automat de clientul Supabase.
+                    Toate rutele protejate validează sesiunea utilizatorului prin intermediul clientului Supabase SSR și sunt protejate prin politici Row Level Security (RLS) la nivelul bazei de date PostgreSQL.
                   </p>
 
-                  <h3>Gestionarea erorilor</h3>
-                  <p>API-urile returnează coduri de stare HTTP standard:</p>
-                  <ul>
-                    <li>
-                      <code>200 OK</code> - Cererea a fost procesată cu succes
-                    </li>
-                    <li>
-                      <code>201 Created</code> - Resursa a fost creată cu succes
-                    </li>
-                    <li>
-                      <code>400 Bad Request</code> - Cerere invalidă
-                    </li>
-                    <li>
-                      <code>401 Unauthorized</code> - Autentificare necesară
-                    </li>
-                    <li>
-                      <code>403 Forbidden</code> - Acces interzis
-                    </li>
-                    <li>
-                      <code>404 Not Found</code> - Resursa nu a fost găsită
-                    </li>
-                    <li>
-                      <code>500 Internal Server Error</code> - Eroare de server
-                    </li>
-                  </ul>
                 </div>
+
               </CardContent>
+
             </Card>
+
           </TabsContent>
 
           <TabsContent value="database">
             <Card>
               <CardHeader>
-                <CardTitle>Structura bazei de date</CardTitle>
+                <CardTitle>Schema Bazei de Date (PostgreSQL)</CardTitle>
+
               </CardHeader>
+
               <CardContent className="space-y-4">
                 <div className="prose dark:prose-invert max-w-none">
-                  <h3>Schema bazei de date</h3>
-                  <p>
-                    NeuroLearn utilizează PostgreSQL prin Supabase. Mai jos este prezentată schema principalelor tabele:
-                  </p>
+                  <h3>Tabele Principale</h3>
 
-                  <h4>Tabele principale</h4>
-                  <pre className="bg-muted p-4 rounded-md overflow-auto">
-                    {`
---profiles--
-create table public.profiles (
-  id uuid not null,
-  first_name text null,
-  last_name text null,
-  full_name text null,
-  learning_style text null,
-  bio text null,
-  role text null default 'student'::text,
-  xp integer null default 0,
-  streak integer null default 0,
-  last_activity_date date null,
-  created_at timestamp with time zone null default now(),
-  updated_at timestamp with time zone null default now(),
-  constraint profiles_pkey primary key (id),
-  constraint profiles_id_fkey foreign KEY (id) references auth.users (id) on delete CASCADE
-) TABLESPACE pg_default;
+                  <p>Baza de date folosește următoarele tabele relaționale principale:</p>
 
-create index IF not exists profiles_role_idx on public.profiles using btree (role) TABLESPACE pg_default;
+                  <ul>
+                    <li><strong>profiles:</strong> Stochează datele utilizatorului (nume, stil de învățare, XP, streak, rol).</li>
+                    <li><strong>lessons:</strong> Lecțiile disponibile (titlu, dificultate, stil de învățare, recompensă XP, conținut).</li>
+                    <li><strong>lesson_progress:</strong> Urmărirea progresului pe lecții pentru fiecare utilizator (completat, data completării).</li>
+                    <li><strong>tasks:</strong> Sistemul de sarcini (To Do) cu statusuri (todo, in-progress, done) și prioritate.</li>
+                    <li><strong>goals:</strong> Obiective de învățare setate în agendă, cu recompense XP.</li>
+                    <li><strong>journal_entries:</strong> Intrări în jurnalul de studiu (starea de spirit/mood, metodă de studiu).</li>
 
-create index IF not exists profiles_learning_style_idx on public.profiles using btree (learning_style) TABLESPACE pg_default;
+                    <li><strong>activity_log:</strong> Jurnalul de activități recente (finalizări lecții, task-uri, insigne).</li>
+                    <li><strong>user_settings:</strong> Preferințe pentru temporizatorul Pomodoro.</li>
+                    <li><strong>method_usage:</strong> Contorizare utilizare metode de studiu (Pomodoro, etc.).</li>
+                    <li><strong>badges & user_badges:</strong> Sistem de insigne și insigne obținute de utilizatori.</li>
+                    <li><strong>groups & group_members:</strong> Grupuri de studiu și membri cu roluri (owner, admin, member).</li>
+                    <li><strong>xp_events & daily_activity:</strong> Ledger pentru XP și activitate zilnică (pentru calculul seriilor/streak).</li>
 
-create index IF not exists profiles_xp_idx on public.profiles using btree (xp desc) TABLESPACE pg_default;
+                  </ul>
 
-create index IF not exists profiles_streak_idx on public.profiles using btree (streak desc) TABLESPACE pg_default;
-
-
---lessons--
-create table public.lessons (
-  id uuid not null default extensions.uuid_generate_v4 (),
-  title text not null,
-  description text null,
-  content text null,
-  content_path text null,
-  difficulty text null default 'beginner'::text,
-  xp_reward integer null default 10,
-  estimated_duration integer null default 15,
-  category text null,
-  tags text[] null,
-  is_published boolean null default false,
-  created_at timestamp with time zone null default now(),
-  updated_at timestamp with time zone null default now(),
-  created_by uuid null,
-  constraint lessons_pkey primary key (id),
-  constraint lessons_created_by_fkey foreign KEY (created_by) references auth.users (id) on delete set null
-) TABLESPACE pg_default;
-
-create index IF not exists lessons_is_published_idx on public.lessons using btree (is_published) TABLESPACE pg_default;
-
-create index IF not exists lessons_difficulty_idx on public.lessons using btree (difficulty) TABLESPACE pg_default;
-
-create index IF not exists lessons_category_idx on public.lessons using btree (category) TABLESPACE pg_default;
-
-create index IF not exists lessons_created_by_idx on public.lessons using btree (created_by) TABLESPACE pg_default;
-
-
---tasks--
-create table public.tasks (
-  id uuid not null default extensions.uuid_generate_v4 (),
-  user_id uuid not null,
-  title text not null,
-  description text null,
-  status text not null default 'todo'::text,
-  task_priority text not null default 'medium'::text,
-  due_date timestamp with time zone null,
-  created_at timestamp with time zone null default now(),
-  updated_at timestamp with time zone null default now(),
-  constraint tasks_pkey primary key (id),
-  constraint tasks_user_id_fkey foreign KEY (user_id) references auth.users (id) on delete CASCADE,
-  constraint tasks_priority_check check (
-    (
-      task_priority = any (array['low'::text, 'medium'::text, 'high'::text])
-    )
-  ),
-  constraint tasks_status_check check (
-    (
-      status = any (
-        array['todo'::text, 'in-progress'::text, 'done'::text]
-      )
-    )
-  )
-) TABLESPACE pg_default;
-
-create index IF not exists tasks_user_id_idx on public.tasks using btree (user_id) TABLESPACE pg_default;
-
-create index IF not exists tasks_status_idx on public.tasks using btree (status) TABLESPACE pg_default;
-
-create index IF not exists tasks_priority_idx on public.tasks using btree (task_priority) TABLESPACE pg_default;
-
-create index IF not exists tasks_due_date_idx on public.tasks using btree (due_date) TABLESPACE pg_default;
-
-
---lessons progress--
-create table public.lesson_progress (
-  id uuid not null default extensions.uuid_generate_v4 (),
-  user_id uuid null,
-  lesson_id uuid null,
-  completed boolean null default false,
-  progress_percentage integer null default 0,
-  time_spent integer null default 0,
-  completed_at timestamp with time zone null,
-  created_at timestamp with time zone null default now(),
-  updated_at timestamp with time zone null default now(),
-  constraint lesson_progress_pkey primary key (id),
-  constraint lesson_progress_user_id_lesson_id_key unique (user_id, lesson_id),
-  constraint lesson_progress_lesson_id_fkey foreign KEY (lesson_id) references lessons (id) on delete CASCADE,
-  constraint lesson_progress_user_id_fkey foreign KEY (user_id) references auth.users (id) on delete CASCADE
-) TABLESPACE pg_default;
-
-create index IF not exists lesson_progress_user_id_idx on public.lesson_progress using btree (user_id) TABLESPACE pg_default;
-
-create index IF not exists lesson_progress_lesson_id_idx on public.lesson_progress using btree (lesson_id) TABLESPACE pg_default;
-
-create index IF not exists lesson_progress_completed_idx on public.lesson_progress using btree (completed) TABLESPACE pg_default;
-
-create index IF not exists lesson_progress_user_completed_idx on public.lesson_progress using btree (user_id, completed) TABLESPACE pg_default;
-
-
---jurnal--
-create table public.journal_entries (
-  id uuid not null default extensions.uuid_generate_v4 (),
-  user_id uuid not null,
-  title text not null,
-  content text not null,
-  mood integer null default 3,
-  study_method text null,
-  created_at timestamp with time zone null default now(),
-  updated_at timestamp with time zone null default now(),
-  constraint journal_entries_pkey primary key (id),
-  constraint journal_entries_user_id_fkey foreign KEY (user_id) references auth.users (id) on delete CASCADE
-) TABLESPACE pg_default;
-
-create index IF not exists journal_entries_user_id_idx on public.journal_entries using btree (user_id) TABLESPACE pg_default;
-
-create index IF not exists journal_entries_created_at_idx on public.journal_entries using btree (created_at desc) TABLESPACE pg_default;
-
-
---groups--
-create table public.groups (
-  id uuid not null default extensions.uuid_generate_v4 (),
-  name text not null,
-  description text null,
-  is_private boolean null default false,
-  invite_code text not null,
-  created_at timestamp with time zone null default now(),
-  created_by uuid null,
-  constraint groups_pkey primary key (id),
-  constraint groups_invite_code_key unique (invite_code),
-  constraint groups_created_by_fkey foreign KEY (created_by) references auth.users (id) on delete CASCADE
-) TABLESPACE pg_default;
-
-create index IF not exists groups_is_private_idx on public.groups using btree (is_private) TABLESPACE pg_default;
-
-create index IF not exists groups_invite_code_idx on public.groups using btree (invite_code) TABLESPACE pg_default;
-
-create index IF not exists groups_created_by_idx on public.groups using btree (created_by) TABLESPACE pg_default;
-
-
---group posts--
-create table public.group_posts (
-  id uuid not null default extensions.uuid_generate_v4 (),
-  group_id uuid not null,
-  user_id uuid not null,
-  content text not null,
-  created_at timestamp with time zone null default now(),
-  likes integer null default 0,
-  comments integer null default 0,
-  constraint group_posts_pkey primary key (id),
-  constraint group_posts_group_id_fkey foreign KEY (group_id) references groups (id) on delete CASCADE,
-  constraint group_posts_user_id_fkey foreign KEY (user_id) references auth.users (id) on delete CASCADE
-) TABLESPACE pg_default;
-
-create index IF not exists group_posts_group_id_idx on public.group_posts using btree (group_id) TABLESPACE pg_default;
-
-create index IF not exists group_posts_user_id_idx on public.group_posts using btree (user_id) TABLESPACE pg_default;
-
-create index IF not exists group_posts_created_at_idx on public.group_posts using btree (created_at desc) TABLESPACE pg_default;
-
-
---group members--
-create table public.group_members (
-  id uuid not null default extensions.uuid_generate_v4 (),
-  group_id uuid null,
-  user_id uuid null,
-  role text not null default 'member'::text,
-  joined_at timestamp with time zone null default now(),
-  constraint group_members_pkey primary key (id),
-  constraint group_members_group_id_user_id_key unique (group_id, user_id),
-  constraint group_members_group_id_fkey foreign KEY (group_id) references groups (id) on delete CASCADE,
-  constraint group_members_user_id_fkey foreign KEY (user_id) references auth.users (id) on delete CASCADE
-) TABLESPACE pg_default;
-
-create index IF not exists group_members_group_id_idx on public.group_members using btree (group_id) TABLESPACE pg_default;
-
-create index IF not exists group_members_user_id_idx on public.group_members using btree (user_id) TABLESPACE pg_default;
-
-create index IF not exists group_members_role_idx on public.group_members using btree (role) TABLESPACE pg_default;
-
-
---goals--
-create table public.goals (
-  id uuid not null default extensions.uuid_generate_v4 (),
-  user_id uuid not null,
-  title text not null,
-  description text null,
-  deadline timestamp with time zone null,
-  completed boolean null default false,
-  xp_reward integer null default 50,
-  created_at timestamp with time zone null default now(),
-  updated_at timestamp with time zone null default now(),
-  constraint goals_pkey primary key (id),
-  constraint goals_user_id_fkey foreign KEY (user_id) references auth.users (id) on delete CASCADE
-) TABLESPACE pg_default;
-
-create index IF not exists goals_user_id_idx on public.goals using btree (user_id) TABLESPACE pg_default;
-
-create index IF not exists goals_completed_idx on public.goals using btree (completed) TABLESPACE pg_default;
-
-create index IF not exists goals_deadline_idx on public.goals using btree (deadline) TABLESPACE pg_default;
-
-
---user settings - pomodoro timer--
-create table public.user_settings (
-  id uuid not null default extensions.uuid_generate_v4 (),
-  user_id uuid not null,
-  focus_duration integer null default 25,
-  short_break_duration integer null default 5,
-  long_break_duration integer null default 15,
-  created_at timestamp with time zone null default now(),
-  updated_at timestamp with time zone null default now(),
-  constraint user_settings_pkey primary key (id),
-  constraint user_settings_user_id_key unique (user_id),
-  constraint user_settings_user_id_fkey foreign KEY (user_id) references auth.users (id) on delete CASCADE
-) TABLESPACE pg_default;
-
-create index IF not exists user_settings_user_id_idx on public.user_settings using btree (user_id) TABLESPACE pg_default;
-
-
-
-                    `}
-                  </pre>
-
-                  <h3>Row Level Security (RLS)</h3>
-                  <p>
-                    Toate tabelele sunt protejate prin politici RLS pentru a asigura că utilizatorii pot accesa doar
-                    datele proprii sau datele partajate cu ei.
-                  </p>
                 </div>
+
               </CardContent>
+
             </Card>
+
           </TabsContent>
 
           <TabsContent value="deployment">
             <Card>
               <CardHeader>
-                <CardTitle>Deployment și configurare</CardTitle>
+                <CardTitle>Deployment și Configurare</CardTitle>
+
               </CardHeader>
+
               <CardContent className="space-y-4">
                 <div className="prose dark:prose-invert max-w-none">
-                  <h3>Cerințe de sistem</h3>
-                  <ul>
-                    <li>Node.js 18.x sau mai recent</li>
-                    <li>Cont Vercel pentru deployment</li>
-                    <li>Cont Supabase pentru baza de date și autentificare</li>
-                  </ul>
+                  <h3>Variabile de Mediu necesare (.env.local)</h3>
 
-                  <h3>Variabile de mediu</h3>
-                  <p>Următoarele variabile de mediu sunt necesare pentru funcționarea aplicației:</p>
-                  <pre className="bg-muted p-4 rounded-md overflow-auto">
+                  <pre className="bg-muted p-4 rounded-md overflow-auto text-sm">
                     {`
-# Supabase
 NEXT_PUBLIC_SUPABASE_URL=https://your-project.supabase.co
-NEXT_PUBLIC_SUPABASE_ANON_KEY=your-anon-key
+NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=your-anon-key
 SUPABASE_SERVICE_ROLE_KEY=your-service-role-key
-SUPABASE_JWT_SECRET=your-jwt-secret
-
-# Database (furnizate de Supabase)
-POSTGRES_URL=postgresql://postgres:password@db.your-project.supabase.co:5432/postgres
-POSTGRES_PRISMA_URL=postgresql://postgres:password@db.your-project.supabase.co:5432/postgres?pgbouncer=true
-POSTGRES_URL_NON_POOLING=postgresql://postgres:password@db.your-project.supabase.co:5432/postgres
-POSTGRES_USER=postgres
-POSTGRES_HOST=db.your-project.supabase.co
-POSTGRES_PASSWORD=your-db-password
-POSTGRES_DATABASE=postgres
-
-# Aplicație
-SITE_URL=https://your-app-url.com
                     `}
                   </pre>
 
-                  <h3>Deployment pe Vercel</h3>
-                  <ol>
-                    <li>Creează un cont Vercel și conectează-l la repository-ul GitHub</li>
-                    <li>Importă proiectul în Vercel</li>
-                    <li>Configurează variabilele de mediu în setările proiectului</li>
-                    <li>Deployează aplicația</li>
-                  </ol>
+                  <h3>Comenzi de Dezvoltare</h3>
 
-                  <h3>Configurare Supabase</h3>
-                  <ol>
-                    <li>Creează un proiect Supabase</li>
-                    <li>
-                      Execută scripturile SQL din directorul <code>/db</code> pentru a configura schema bazei de date
-                    </li>
-                    <li>Configurează autentificarea în Supabase Dashboard</li>
-                    <li>Setează politicile RLS pentru securitatea datelor</li>
-                  </ol>
+                  <ul>
+                    <li><code>pnpm dev</code> - Pornește serverul de dezvoltare (Next.js cu Turbopack)</li>
+                    <li><code>pnpm build</code> - Creează build-ul de producție optimizat</li>
+                    <li><code>pnpm start</code> - Pornește serverul în mod producție</li>
+                  </ul>
+
+                  <h3>Hosting</h3>
+
+                  <p>
+                    Aplicația este configurată pentru a rula optim pe platforma <strong>Vercel</strong>, cu conexiune directă la baza de date cloud <strong>Supabase</strong>.
+                  </p>
+
                 </div>
+
               </CardContent>
+
             </Card>
+
           </TabsContent>
+
         </Tabs>
+
       </div>
+
     </Layout>
+
   )
 }
