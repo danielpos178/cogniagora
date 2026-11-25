@@ -1,485 +1,332 @@
-"use client"
-
-import { useState, useEffect } from "react"
-import { useRouter } from "next/navigation"
 import Layout from "@/components/layout"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { createClient } from "@/lib/supabase/client"
-import { MotivationalQuote } from "@/components/dashboard/motivational-quote"
-import { StatsGrid } from "@/components/dashboard/stats-grid"
-import { UpcomingTasks } from "@/components/dashboard/upcoming-tasks"
-import { useLoading } from "@/components/loading-provider"
-import { motion } from "framer-motion"
-import { Activity, Award, BookOpen, CheckCircle, Target, Clock, PenLine } from "lucide-react"
-import { formatDistanceToNow } from "date-fns"
-import { ro } from "date-fns/locale"
-// Import the level calculator at the top of the file
+import { createClient } from "@/lib/supabase/server"
+import { redirect } from "next/navigation"
+import Link from "next/link"
+import { Button } from "@/components/ui/button"
 import { calculateUserLevel } from "@/lib/utils/level-calculator"
-import { getUserStreak } from "@/lib/utils/streak-calculator"
+import type { Json } from "@/types/supabase"
+import type { ActivityItem } from "@/components/dashboard/recent-activity"
+import type { Badge } from "@/components/dashboard/badges-section"
+import { DashboardHeader } from "@/components/dashboard/header"
+import { StatsGrid } from "@/components/dashboard/stats-grid"
+import { ContinueLearning } from "@/components/dashboard/continue-learning"
+import { RecentActivity } from "@/components/dashboard/recent-activity"
+import { UpcomingTasks } from "@/components/dashboard/upcoming-tasks"
+import { BadgesSection } from "@/components/dashboard/badges-section"
 
-interface UserProfile {
+interface Profile {
   id: string
-  learning_style: string
-  xp: number
-  streak: number
+  full_name: string | null
+  first_name: string | null
+  last_name: string | null
+  xp: number | null
+  streak: number | null
+  learning_style: string | null
 }
 
-interface Badge {
+interface Task {
   id: string
-  user_id: string
-  badge_id: string
-  earned_at: string
-  badges: {
-    id: string
-    name: string
-    description: string
-    icon: string
-    category: string
-  }
+  title: string
+  due_date: string | null
+  status: string
+  task_priority: string
 }
 
-interface ActivityLog {
-  id: string
-  user_id: string
-  activity_type: string
-  details: string
-  created_at: string
+function parseDetails(details: Json | null): Record<string, unknown> {
+  if (!details) return {}
+  if (typeof details === "string") {
+    try {
+      const parsed: unknown = JSON.parse(details || "{}")
+      return parsed && typeof parsed === "object" && !Array.isArray(parsed)
+        ? (parsed as Record<string, unknown>)
+        : {}
+    } catch {
+      return {}
+    }
+  }
+  return typeof details === "object" && !Array.isArray(details)
+    ? (details)
+    : {}
 }
 
-export default function DashboardPage() {
-  const [userProfile, setUserProfile] = useState<UserProfile | null>(null)
-  const [userName, setUserName] = useState("")
-  const [recentBadges, setRecentBadges] = useState<Badge[] | null>(null)
-  const [activityLog, setActivityLog] = useState<ActivityLog[] | null>([])
-  const [loading, setLoading] = useState(true)
-  const router = useRouter()
-  const supabase = createClient()
-  const { setIsLoading } = useLoading()
+function detailString(details: Record<string, unknown>, key: string): string | null {
+  const value = details[key]
+  return typeof value === "string" && value ? value : null
+}
 
-  useEffect(() => {
-    fetchUserData()
-  }, [])
+function detailNumber(details: Record<string, unknown>, key: string): number {
+  const value = details[key]
+  return typeof value === "number" && Number.isFinite(value) ? value : 0
+}
 
-  const createActivityLogTable = async () => {
-    try {
-      // Creăm tabelul activity_log direct cu SQL
-      await supabase.rpc("exec_sql", {
-        sql_query: `
-          CREATE TABLE IF NOT EXISTS activity_log (
-            id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
-            user_id UUID NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
-            activity_type VARCHAR(50) NOT NULL,
-            details JSONB,
-            created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
-          );
-          
-          CREATE INDEX IF NOT EXISTS activity_log_user_id_idx ON activity_log(user_id);
-          CREATE INDEX IF NOT EXISTS activity_log_created_at_idx ON activity_log(created_at);
-        `,
-      })
+export default async function DashboardPage() {
+  const supabase = await createClient()
 
-      console.log("Activity log table created successfully")
-      return true
-    } catch (error) {
-      console.error("Error creating activity_log table:", error)
-      return false
-    }
+  const {
+    data: { user },
+  } = await supabase.auth.getUser()
+
+  if (!user) {
+    redirect("/login")
   }
 
-  const fetchUserData = async () => {
-    setIsLoading(true)
-    try {
-      const { data: user } = await supabase.auth.getUser()
-      if (!user.user) {
-        router.push("/login")
-        return
-      }
+  const [
+    profileRes,
+    badgesRes,
+    activityRes,
+    tasksRes,
+    lessonProgressRes,
+    completedCountRes,
+    totalLessonsRes,
+  ] = await Promise.all([
+    supabase
+      .from("profiles")
+      .select("id, full_name, first_name, last_name, xp, streak, learning_style")
+      .eq("id", user.id)
+      .single(),
 
-      // Fetch user profile
-      const { data: profileData, error: profileError } = await supabase
-        .from("profiles")
-        .select("*, xp, streak, learning_style, role")
-        .eq("id", user.user.id)
-        .single()
+    supabase
+      .from("user_badges")
+      .select("badge_id, earned_at, badges(name, description, icon, category, difficulty)")
+      .eq("user_id", user.id)
+      .order("earned_at", { ascending: false })
+      .limit(6),
+    supabase
+      .from("activity_log")
+      .select("id, activity_type, details, created_at")
+      .eq("user_id", user.id)
+      .order("created_at", { ascending: false })
+      .limit(5),
+    supabase
+      .from("tasks")
+      .select("id, title, due_date, status, task_priority")
+      .eq("user_id", user.id)
+      .neq("status", "done")
+      .not("due_date", "is", null)
+      .order("due_date", { ascending: true })
+      .limit(5),
+    supabase
+      .from("lesson_progress")
+      .select("id, lesson_id, completed, progress_percentage, updated_at, lessons(title, estimated_duration)")
+      .eq("user_id", user.id)
+      .order("updated_at", { ascending: false })
+      .limit(4),
 
-      // In the fetchUserData function, update the userProfile setting:
-      if (profileError) {
-        console.error("Error fetching profile:", profileError)
-      } else {
-        // Calculate level from XP
-        const xp = profileData.xp || 0
-        const { level } = calculateUserLevel(xp)
+    supabase
+      .from("lesson_progress")
+      .select("id", { count: "exact", head: true })
+      .eq("user_id", user.id)
+      .eq("completed", true),
 
-        // Calculate current streak
-        const currentStreak = await getUserStreak(supabase, user.user.id)
+    supabase.from("lessons").select("id", { count: "exact", head: true }),
+  ])
 
-        // Update the userProfile state with calculated streak
-        setUserProfile({
-          id: profileData.id,
-          xp: xp,
-          streak: currentStreak, // Use calculated streak instead of database value
-          learning_style: profileData.learning_style || "",
-        })
-
-        // Update the database with the current streak
-        await supabase.from("profiles").upsert({
-          id: user.user.id,
-          streak: currentStreak,
-          last_activity_date: new Date().toISOString().split("T")[0],
-        })
-
-        setUserName(profileData.full_name || "")
-      }
-
-      // Fetch recent badges
-      const { data: badgesData, error: badgesError } = await supabase
-        .from("user_badges")
-        .select("*, badges(*)")
-        .eq("user_id", user.user.id)
-        .order("earned_at", { ascending: false })
-        .limit(3)
-
-      if (!badgesError) {
-        setRecentBadges(badgesData)
-      }
-
-      // Verificăm dacă există tabelul activity_log
-      const { error: activityCheckError } = await supabase.from("activity_log").select("id").limit(1)
-
-      // Dacă tabelul nu există, încercăm să-l creăm
-      if (activityCheckError && activityCheckError.message.includes("does not exist")) {
-        console.log("activity_log table doesn't exist, attempting to create it")
-        const tableCreated = await createActivityLogTable()
-
-        if (!tableCreated) {
-          // Dacă nu putem crea tabelul, folosim date de exemplu
-          setActivityLog([
-            {
-              id: "1",
-              user_id: user.user.id,
-              activity_type: "lesson_completion",
-              details: JSON.stringify({ lesson_title: "Introducere în învățare", xp_earned: 50 }),
-              created_at: new Date().toISOString(),
-            },
-            {
-              id: "2",
-              user_id: user.user.id,
-              activity_type: "task_completion",
-              details: JSON.stringify({ task_title: "Citește capitolul 1", xp_earned: 20 }),
-              created_at: new Date(Date.now() - 86400000).toISOString(), // ieri
-            },
-          ])
-          return
-        }
-      }
-
-      // Încercăm să obținem activitățile din tabel
-      try {
-        const { data: logData, error: logError } = await supabase
-          .from("activity_log")
-          .select("*")
-          .eq("user_id", user.user.id)
-          .order("created_at", { ascending: false })
-          .limit(10)
-
-        if (logError) {
-          console.error("Error fetching activity log after table check:", logError)
-          // Folosim date de exemplu în caz de eroare
-          setActivityLog([
-            {
-              id: "1",
-              user_id: user.user.id,
-              activity_type: "lesson_completion",
-              details: JSON.stringify({ lesson_title: "Introducere în învățare", xp_earned: 50 }),
-              created_at: new Date().toISOString(),
-            },
-          ])
-        } else {
-          setActivityLog(logData || [])
-        }
-      } catch (error) {
-        console.error("Error in activity log fetch:", error)
-        // Folosim date de exemplu în caz de excepție
-        setActivityLog([
-          {
-            id: "1",
-            user_id: user.user.id,
-            activity_type: "lesson_completion",
-            details: JSON.stringify({ lesson_title: "Introducere în învățare", xp_earned: 50 }),
-            created_at: new Date().toISOString(),
-          },
-        ])
-      }
-
-      // Update last activity date for streak calculation
-      try {
-        await supabase
-          .from("profiles")
-          .upsert({
-            id: user.user.id,
-            last_activity_date: new Date().toISOString().split("T")[0],
-          })
-          .eq("id", user.user.id)
-      } catch (error) {
-        console.error("Error updating last activity date:", error)
-      }
-    } catch (error) {
-      console.error("Error fetching user data:", error)
-    } finally {
-      setIsLoading(false)
-      setLoading(false)
-    }
-  }
-
-  // Function to get activity details with lesson title lookup
-  const getActivityDetails = async (activity: ActivityLog) => {
-    try {
-      if (!activity.details) return { title: "Activitate", subtitle: "Activitate:", xp: 0 }
-
-      const details = typeof activity.details === "string" ? JSON.parse(activity.details) : activity.details
-
-      switch (activity.activity_type) {
-        case "lesson_completion":
-          // If we have lesson_id, fetch the lesson title from database
-          if (details.lesson_id) {
-            try {
-              const { data: lessonData, error: lessonError } = await supabase
-                .from("lessons")
-                .select("title")
-                .eq("id", details.lesson_id)
-                .single()
-
-              if (!lessonError && lessonData) {
-                return {
-                  title: lessonData.title,
-                  subtitle: "Lecție finalizată:",
-                  xp: details.xp_earned || details.xp_reward || 0,
-                }
-              }
-            } catch (error) {
-              console.error("Error fetching lesson title:", error)
-            }
-          }
-
-          // Fallback to lesson_title from details or default
-          return {
-            title: details.lesson_title || "Lecție necunoscută",
-            subtitle: "Lecție finalizată:",
-            xp: details.xp_earned || details.xp_reward || 0,
-          }
-        case "task_completion":
-          return {
-            title: details.task_title || "Sarcină necunoscută",
-            subtitle: "Sarcină finalizată:",
-            xp: details.xp_earned || 0,
-          }
-        case "goal_completion":
-          return {
-            title: details.goal_title || "Obiectiv necunoscut",
-            subtitle: "Obiectiv finalizat:",
-            xp: details.xp_earned || 0,
-          }
-        case "badge_earned":
-          return {
-            title: details.badge_name || "Insignă necunoscută",
-            subtitle: "Insignă obținută:",
-            xp: details.xp_earned || 0,
-          }
-        default:
-          return {
-            title: "Activitate necunoscută",
-            subtitle: "Activitate:",
-            xp: details.xp_earned || 0,
-          }
-      }
-    } catch (e) {
-      console.error("Error parsing activity details:", e)
-      return { title: "Activitate", subtitle: "Activitate:", xp: 0 }
-    }
-  }
-
-  // Function to get activity icon
-  const getActivityIcon = (activityType: string) => {
-    switch (activityType) {
-      case "lesson_completion":
-        return <BookOpen className="h-4 w-4" />
-      case "task_completion":
-        return <CheckCircle className="h-4 w-4" />
-      case "goal_completion":
-        return <Target className="h-4 w-4" />
-      case "badge_earned":
-        return <Award className="h-4 w-4" />
-      case "journal_entry":
-        return <PenLine className="h-4 w-4" />
-      default:
-        return <Activity className="h-4 w-4" />
-    }
-  }
-
-  // Component for activity item that handles async lesson title fetching
-  const ActivityItem = ({ activity, index }: { activity: ActivityLog; index: number }) => {
-    const [activityDetails, setActivityDetails] = useState<{
-      title: string
-      subtitle: string
-      xp: number
-    } | null>(null)
-
-    useEffect(() => {
-      const fetchDetails = async () => {
-        const details = await getActivityDetails(activity)
-        setActivityDetails(details)
-      }
-      fetchDetails()
-    }, [activity])
-
-    if (!activityDetails) {
-      return (
-        <motion.div
-          className="flex items-start gap-4"
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.3, delay: index * 0.1 }}
-        >
-          <div className="mt-1 h-8 w-8 rounded-full bg-muted flex items-center justify-center">
-            {getActivityIcon(activity.activity_type)}
-          </div>
-          <div className="flex-1 space-y-1">
-            <div className="flex items-center justify-between">
-              <div className="flex flex-col">
-                <div className="h-4 w-32 bg-muted animate-pulse rounded"></div>
-                <div className="h-4 w-48 bg-muted animate-pulse rounded mt-1"></div>
-              </div>
-            </div>
-          </div>
-        </motion.div>
-      )
-    }
-
-    return (
-      <motion.div
-        className="flex items-start gap-4"
-        initial={{ opacity: 0, y: 10 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.3, delay: index * 0.1 }}
-      >
-        <div className="mt-1 h-8 w-8 rounded-full bg-muted flex items-center justify-center">
-          {getActivityIcon(activity.activity_type)}
-        </div>
-        <div className="flex-1 space-y-1">
-          <div className="flex items-center justify-between">
-            <div className="flex flex-col">
-              <p className="text-sm text-muted-foreground">{activityDetails.subtitle}</p>
-              <p className="font-medium">{activityDetails.title}</p>
-            </div>
-            {activityDetails.xp > 0 && (
-              <span className="text-xs text-primary font-semibold">+{activityDetails.xp} XP</span>
-            )}
-          </div>
-          <div className="flex items-center gap-2">
-            <Clock className="h-3 w-3 text-muted-foreground" />
-            <p className="text-xs text-muted-foreground">
-              {formatDistanceToNow(new Date(activity.created_at), { addSuffix: true, locale: ro })}
-            </p>
-          </div>
-        </div>
-      </motion.div>
+  const logQueryError = (source: string, error: unknown) => {
+    const e = error as { code?: string; message?: string; details?: string; hint?: string }
+    console.error(
+      `Dashboard query failed (${source}):`,
+      JSON.stringify({
+        code: e?.code ?? null,
+        message: e?.message ?? null,
+        details: e?.details ?? null,
+        hint: e?.hint ?? null,
+      }),
     )
   }
+
+  for (const [source, res] of [
+    ["badges", badgesRes],
+    ["activity_log", activityRes],
+    ["tasks", tasksRes],
+    ["lesson_progress", lessonProgressRes],
+    ["completed_count", completedCountRes],
+    ["total_lessons", totalLessonsRes],
+  ] as const) {
+    if (res.error) {
+      logQueryError(source, res.error)
+    }
+  }
+
+  if (profileRes.error && (profileRes.error as { code?: string }).code !== "PGRST116") {
+    logQueryError("profiles", profileRes.error)
+    return (
+      <Layout>
+        <div className="container mx-auto px-4 py-8">
+          <div className="max-w-md mx-auto flex flex-col items-center gap-4 rounded-xl border border-border bg-card p-6 shadow-sm text-center">
+            <h2 className="text-lg font-semibold text-foreground">
+              Nu am putut încărca dashboard-ul
+            </h2>
+
+            <p className="text-sm text-muted-foreground">
+              Verifică conexiunea la internet și încearcă din nou.
+            </p>
+
+            <Button asChild variant="default">
+              <Link href="/dashboard">Reîncarcă</Link>
+
+            </Button>
+
+          </div>
+
+        </div>
+
+      </Layout>
+
+    )
+  }
+
+  const profile: Profile | null = profileRes.data ?? null
+  const xp = profile?.xp ?? 0
+  const streak = profile?.streak ?? 0
+  const { level } = calculateUserLevel(xp)
+
+  const firstName = profile?.first_name?.trim()
+  const lastName = profile?.last_name?.trim()
+  const fullName = `${firstName || ""} ${lastName || ""}`.trim()
+  const userName = profile?.full_name?.trim() || fullName
+
+  const recentBadges = (badgesRes.data ?? []) as unknown as Badge[]
+  const tasks: Task[] = (tasksRes.data ?? [])
+  const completedLessonsCount = completedCountRes.count ?? 0
+  const totalLessonsCount = totalLessonsRes.count ?? undefined
+
+  interface RawLessonProgress {
+    id: string
+    lesson_id: string
+    completed: boolean
+    progress_percentage: number | null
+    updated_at: string
+    lessons: { title: string; estimated_duration: number | null } | null
+  }
+  const lessonProgress = (lessonProgressRes.data ?? []) as unknown as RawLessonProgress[]
+
+  const logData = activityRes.data ?? []
+
+  const parsedActivities = logData.map((activity) => ({
+    activity,
+    details: parseDetails(activity.details),
+  }))
+
+  const lessonIds = [
+    ...new Set(
+      parsedActivities
+        .map(({ details }) => details.lesson_id)
+        .filter((value): value is string => typeof value === "string" && Boolean(value)),
+    ),
+  ]
+
+  let lessonTitleMap = new Map<string, string>()
+  if (lessonIds.length > 0) {
+    const { data: lessonsData, error: lessonsError } = await supabase
+      .from("lessons")
+      .select("id, title")
+      .in("id", lessonIds)
+
+    if (lessonsError) {
+      console.error("Dashboard lesson titles query failed:", lessonsError)
+    } else if (lessonsData) {
+      lessonTitleMap = new Map(lessonsData.map((l) => [l.id, l.title]))
+    }
+  }
+
+  const activityLog: ActivityItem[] = parsedActivities.map(({ activity, details }) => {
+    let title = "Activitate necunoscută"
+    let subtitle = "Activitate:"
+    const activityXp = detailNumber(details, "xp_earned") || detailNumber(details, "xp_reward")
+
+    switch (activity.activity_type) {
+      case "lesson_completion": {
+        const lessonId = detailString(details, "lesson_id")
+        title =
+          (lessonId ? lessonTitleMap.get(lessonId) : null) ||
+          detailString(details, "lesson_title") ||
+          "Lecție necunoscută"
+        subtitle = "Lecție finalizată:"
+        break
+      }
+      case "task_completion":
+        title = detailString(details, "task_title") || "Sarcină necunoscută"
+        subtitle = "Sarcină finalizată:"
+        break
+      case "goal_completion":
+        title = detailString(details, "goal_title") || "Obiectiv necunoscut"
+        subtitle = "Obiectiv finalizat:"
+        break
+      case "badge_earned":
+        title = detailString(details, "badge_name") || "Insignă necunoscută"
+        subtitle = "Insignă obținută:"
+        break
+      case "journal_entry":
+        title = detailString(details, "journal_title") || "Intrare în jurnal"
+        subtitle = "Jurnal:"
+        break
+    }
+
+    return {
+      id: activity.id,
+      activity_type: activity.activity_type,
+      created_at: activity.created_at,
+      title,
+      subtitle,
+      xp: activityXp,
+    }
+  })
+
+  const continueLessons = lessonProgress.map((lp) => ({
+    id: lp.id,
+    lesson_id: lp.lesson_id,
+    completed: lp.completed,
+    progress_percentage: lp.progress_percentage,
+    updated_at: lp.updated_at,
+    lessons: {
+      title: lp.lessons?.title || "Lecție necunoscută",
+      estimated_duration: lp.lessons?.estimated_duration ?? 0,
+    },
+  }))
 
   return (
     <Layout>
       <div className="container mx-auto px-4 py-8 min-h-[calc(100vh-200px)]">
-        {/* Bauhaus-inspired decorative elements */}
-        <div className="fixed -z-10 top-40 left-20 w-40 h-40 bg-primary/10 rounded-full opacity-30 animate-pulse"></div>
-        <div className="fixed -z-10 bottom-20 right-40 w-60 h-60 bg-accent/10 rounded-full opacity-30 animate-pulse"></div>
-        <div className="fixed -z-10 top-1/3 right-1/4 w-20 h-20 bg-primary/10 rotate-45 opacity-30"></div>
-        <div className="mb-8">
-          <h1 className="text-3xl font-bold">{userName ? `Bună, ${userName.split(" ")[0]}!` : "Bună!"}</h1>
-          <p className="text-muted-foreground">Bine ai revenit! Iată progresul tău de astăzi.</p>
 
-          {/* Quote added to dashboard */}
-          <div className="mt-4 p-4 bg-primary/10 rounded-lg border border-primary/20">
-            <p className="text-center italic">
-              "Nu există un singur mod corect de a învăța - există doar modul care ți se potrivește!"
-            </p>
+        <div aria-hidden className="pointer-events-none fixed -z-10 top-40 left-20 w-40 h-40 bg-primary/10 rounded-full opacity-30 animate-pulse" />
+        <div aria-hidden className="pointer-events-none fixed -z-10 bottom-20 right-40 w-60 h-60 bg-accent/10 rounded-full opacity-30 animate-pulse" />
+        <div aria-hidden className="pointer-events-none fixed -z-10 top-1/3 right-1/4 w-20 h-20 bg-primary/10 rotate-45 opacity-30" />
+
+        <div className="max-w-6xl mx-auto">
+          <DashboardHeader userName={userName} learningStyle={profile?.learning_style} />
+
+          <div className="space-y-6 sm:space-y-8">
+
+            <StatsGrid
+              userProfile={profile}
+              xp={xp}
+              level={level}
+              streak={streak}
+              completedLessons={completedLessonsCount}
+              totalLessons={totalLessonsCount}
+            />
+
+            <ContinueLearning recentLessons={continueLessons} />
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              <div className="md:col-span-2">
+                <RecentActivity activities={activityLog} />
+              </div>
+
+              <div className="md:col-span-1">
+                <UpcomingTasks tasks={tasks} />
+              </div>
+
+            </div>
+
+            <BadgesSection badges={recentBadges} />
           </div>
+
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <div className="md:col-span-2 space-y-6">
-            <StatsGrid userProfile={userProfile} />
-
-            {/* Recent Activity */}
-            <Card className="border-2 dark:border-zinc-800">
-              <CardHeader className="pb-3">
-                <CardTitle className="flex items-center gap-2">
-                  <Activity className="h-5 w-5" />
-                  Activitate recentă
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="space-y-4">
-                  {activityLog && activityLog.length > 0 ? (
-                    activityLog
-                      .slice(0, 5)
-                      .map((activity, index) => (
-                        <ActivityItem key={activity.id || index} activity={activity} index={index} />
-                      ))
-                  ) : (
-                    <p className="text-center text-muted-foreground py-8">
-                      Nu ai nicio activitate recentă. Începe să înveți!
-                    </p>
-                  )}
-                </div>
-              </CardContent>
-            </Card>
-
-            {/* Recent Badges */}
-            {recentBadges && recentBadges.length > 0 && (
-              <Card className="border-2 dark:border-zinc-800">
-                <CardHeader className="pb-3">
-                  <CardTitle className="flex items-center gap-2">
-                    <Award className="h-5 w-5" />
-                    Insigne recente
-                  </CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <div className="space-y-4">
-                    {recentBadges.map((badge, index) => (
-                      <motion.div
-                        key={badge.id}
-                        className="flex items-start gap-4"
-                        initial={{ opacity: 0, y: 10 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ duration: 0.3, delay: index * 0.1 }}
-                      >
-                        <div className="mt-1 h-8 w-8 rounded-full bg-primary/10 flex items-center justify-center">
-                          <Award className="h-4 w-4" />
-                        </div>
-                        <div className="flex-1 space-y-1">
-                          <p className="font-medium">{badge.badges.name}</p>
-                          <p className="text-sm text-muted-foreground">{badge.badges.description}</p>
-                          <p className="text-xs text-muted-foreground">
-                            {formatDistanceToNow(new Date(badge.earned_at), { addSuffix: true, locale: ro })}
-                          </p>
-                        </div>
-                      </motion.div>
-                    ))}
-                  </div>
-                </CardContent>
-              </Card>
-            )}
-          </div>
-
-          <div className="space-y-6">
-            {/* Motivational Quote */}
-            <MotivationalQuote />
-
-            {/* Upcoming Tasks - Let the component fetch its own data */}
-            <UpcomingTasks />
-          </div>
-        </div>
       </div>
+
     </Layout>
+
   )
 }
