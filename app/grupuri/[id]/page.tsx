@@ -5,10 +5,83 @@ import { GroupDetails } from "@/components/groups/group-details"
 import { GroupLeaderboard } from "@/components/groups/group-leaderboard"
 import { GroupMembers } from "@/components/groups/group-members"
 import { GroupPosts } from "@/components/groups/group-posts"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { GroupTabs, type GroupTab } from "@/components/groups/group-tabs"
+import Link from "next/link"
+import { ArrowLeft, ChevronRight } from "lucide-react"
 
-export default async function GroupPage({ params }: { params: Promise<{ id: string }> }) {
+interface GroupMember {
+  id: string
+  user_id: string
+  role: string
+  joined_at: string
+  profile: {
+    full_name: string | null
+    first_name: string | null
+    last_name: string | null
+    xp: number | null
+    streak: number | null
+    learning_style: string | null
+    avatar_url: string | null
+  }
+}
+
+interface GroupPageData {
+  group: {
+    id: string
+    name: string
+    description: string | null
+    topics?: string[] | null
+    is_private: boolean
+    invite_code: string | null
+    created_by: string
+    created_at: string
+    updated_at: string
+    members: GroupMember[]
+  }
+  isMember: boolean
+  leaderboard: Array<{
+    userId: string
+    name: string
+    full_name: string | null
+    xp: number | null
+    streak: number | null
+    lessonsCompleted: number
+  }>
+  posts: Array<{
+    id: string
+    content: string
+    created_at: string
+    user_id: string
+    likes: number
+    comments: unknown
+    user_liked?: boolean
+    author: {
+      id: string
+      name: string
+      avatar_url?: string | null
+      learning_style: string | null
+    }
+  }>
+}
+
+function parseGroupTab(value: string | string[] | undefined): GroupTab {
+  if (value === "members" || value === "posts" || value === "leaderboard") {
+    return value
+  }
+  return "leaderboard"
+}
+
+export default async function GroupPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ id: string }>
+  searchParams: Promise<{ tab?: string | string[] }>
+}) {
   const { id } = await params
+  const { tab: tabParam } = await searchParams
+  const initialTab = parseGroupTab(tabParam)
+
   const supabase = await createClient()
 
   const {
@@ -18,181 +91,96 @@ export default async function GroupPage({ params }: { params: Promise<{ id: stri
     redirect("/login")
   }
 
-  // Fetch group data directly from Supabase instead of using the API
-  const { data: group, error: groupError } = await supabase
-    .from("groups")
-    .select(`
-      *,
-      members:group_members(
-        id,
-        user_id,
-        role,
-        joined_at
-      )
-    `)
-    .eq("id", id)
-    .single()
+  const { data, error } = await supabase.rpc("get_group_page", { p_group_id: id })
 
-  if (groupError) {
-    console.error("Error fetching group:", groupError)
+  if (error || !data) {
+
     redirect("/grupuri")
   }
 
-  // Check if the user is a member of the group
-  const memberRecord = group.members.find((member: any) => member.user_id === user.id)
-  const isMember = !!memberRecord
+  const pageData = data as unknown as GroupPageData
+  const group = pageData.group
+  const isMember = pageData.isMember
+
+  const memberRecord = group.members.find((member) => member.user_id === user.id)
   const userRole = memberRecord?.role || null
-
-  // If the group is private and the user is not a member, redirect
-  if (group.is_private && !isMember) {
-    redirect("/grupuri")
-  }
-
-  // Get all user_ids from group members
-  const memberUserIds = group.members.map((member: any) => member.user_id)
-
-  // Fetch profiles data for all group members
-  const { data: profilesData, error: profilesError } = await supabase
-    .from("profiles")
-    .select(`
-      id,
-      full_name,
-      first_name,
-      last_name,
-      xp,
-      streak,
-      learning_style
-    `)
-    .in("id", memberUserIds)
-
-  if (profilesError) {
-    console.error("Error fetching profiles:", profilesError)
-  }
-
-  // Create a map of user_id to profile data for easier access
-  const profilesMap: Record<string, any> = {}
-  if (profilesData) {
-    profilesData.forEach((profile) => {
-      profilesMap[profile.id] = profile
-    })
-  }
-
-  // Fetch completed lessons count for each user
-  const { data: lessonsData, error: lessonsError } = await supabase
-    .from("lesson_progress")
-    .select("user_id, lesson_id")
-    .in("user_id", memberUserIds)
-    .eq("completed", true)
-
-  if (lessonsError) {
-    console.error("Error fetching lessons data:", lessonsError)
-  }
-
-  // Create a map of user_id to lessons completed
-  const lessonsCompletedMap: Record<string, number> = {}
-  if (lessonsData) {
-    lessonsData.forEach((item: any) => {
-      if (!lessonsCompletedMap[item.user_id]) {
-        lessonsCompletedMap[item.user_id] = 0
-      }
-      lessonsCompletedMap[item.user_id]++
-    })
-  }
-
-  // Fetch group posts if they exist
-  const { data: postsData, error: postsError } = await supabase
-    .from("group_posts")
-    .select(`
-      id,
-      content,
-      created_at,
-      user_id,
-      likes,
-      comments
-    `)
-    .eq("group_id", id)
-    .order("created_at", { ascending: false })
-
-  if (postsError) {
-    console.error("Error fetching group posts:", postsError)
-  }
-
-  // Enhance members data with profile information
-  const membersWithProfiles = group.members.map((member: any) => {
-    const profile = profilesMap[member.user_id] || {}
-    return {
-      ...member,
-      profile: {
-        full_name: profile.full_name || `Utilizator ${member.user_id.substring(0, 4)}`,
-        first_name: profile.first_name,
-        last_name: profile.last_name,
-        xp: profile.xp || 0,
-        streak: profile.streak || 0,
-        learning_style: profile.learning_style,
-      },
-    }
-  })
-
-  // Prepare leaderboard data
-  const leaderboardData = memberUserIds.map((userId) => {
-    const profile = profilesMap[userId] || {}
-    return {
-      userId,
-      name: profile.full_name || `Utilizator ${userId.substring(0, 4)}`,
-      full_name: profile.full_name,
-      xp: profile.xp || 0,
-      streak: profile.streak || 0,
-      lessonsCompleted: lessonsCompletedMap[userId] || 0,
-    }
-  })
-
-  // Enhance posts with author information
-  const postsWithAuthors = postsData
-    ? postsData.map((post: any) => {
-        const profile = profilesMap[post.user_id] || {}
-        return {
-          ...post,
-          author: {
-            id: post.user_id,
-            name: profile.full_name || `Utilizator ${post.user_id.substring(0, 4)}`,
-            learning_style: profile.learning_style,
-          },
-        }
-      })
-    : []
 
   return (
     <Layout>
-      <div className="container mx-auto py-8 min-h-[calc(100vh-200px)]">
-        <GroupDetails group={group} isMember={isMember} userRole={userRole} memberCount={group.members.length} />
+      <div className="container mx-auto px-4 py-8">
+        <div className="max-w-4xl mx-auto">
 
-        <Tabs defaultValue="leaderboard" className="mt-8">
-          <TabsList className="grid w-full grid-cols-3">
-            <TabsTrigger value="leaderboard">Clasament</TabsTrigger>
-            <TabsTrigger value="members">Membri ({group.members.length})</TabsTrigger>
-            <TabsTrigger value="posts">Postări ({postsWithAuthors?.length || 0})</TabsTrigger>
-          </TabsList>
-          <TabsContent value="leaderboard" className="mt-4">
-            <GroupLeaderboard leaderboard={leaderboardData} groupId={id} />
-          </TabsContent>
-          <TabsContent value="members" className="mt-4">
+        <div aria-hidden className="pointer-events-none fixed -z-10 top-40 left-20 w-40 h-40 bg-primary/10 rounded-full opacity-30 animate-pulse" />
+        <div aria-hidden className="pointer-events-none fixed -z-10 bottom-20 right-40 w-60 h-60 bg-accent/10 rounded-full opacity-30 animate-pulse" />
+        <div aria-hidden className="pointer-events-none fixed -z-10 top-1/3 right-1/4 w-20 h-20 bg-primary/10 rotate-45 opacity-30" />
+
+        <nav aria-label="breadcrumb" className="flex items-center gap-1.5 text-sm text-muted-foreground mb-6 min-w-0">
+          <Link
+            href="/grupuri"
+            className="flex items-center shrink-0 hover:text-foreground transition-colors"
+          >
+            <ArrowLeft className="h-4 w-4 mr-1.5" />
+            Grupuri
+          </Link>
+
+          <ChevronRight className="h-3.5 w-3.5 shrink-0" aria-hidden />
+          <span className="truncate font-medium text-foreground" aria-current="page">
+            {group.name}
+          </span>
+
+        </nav>
+
+        <section className="mb-6">
+          <GroupDetails
+            group={group}
+            isMember={isMember}
+            userRole={userRole}
+            memberCount={group.members.length}
+            currentUserId={user.id}
+          />
+        </section>
+
+        <GroupTabs
+          key={initialTab}
+          groupId={id}
+          initialTab={initialTab}
+          memberCount={group.members.length}
+          postCount={pageData.posts.length || 0}
+          leaderboard={
+            <GroupLeaderboard
+              leaderboard={pageData.leaderboard.map((entry) => ({
+                ...entry,
+                full_name: entry.full_name ?? undefined,
+                xp: entry.xp ?? 0,
+                streak: entry.streak ?? 0,
+              }))}
+              groupId={id}
+              currentUserId={user.id}
+            />
+          }
+          members={
             <GroupMembers
-              members={membersWithProfiles}
+              members={group.members}
               groupId={id}
               userRole={userRole}
               currentUserId={user.id}
             />
-          </TabsContent>
-          <TabsContent value="posts" className="mt-4">
+          }
+          posts={
             <GroupPosts
-              posts={postsWithAuthors}
+              posts={pageData.posts}
               groupId={id}
               isMember={isMember}
               currentUserId={user.id}
+              isGroupAdmin={userRole === "owner" || userRole === "admin"}
             />
-          </TabsContent>
-        </Tabs>
+          }
+        />
+        </div>
+
       </div>
+
     </Layout>
+
   )
 }
