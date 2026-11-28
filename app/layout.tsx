@@ -13,14 +13,15 @@ import { cn } from "@/lib/utils"
 
 const inter = Inter({
   subsets: ["latin"],
-  display: "swap", // Optimizare pentru font loading
+  display: "swap",
   preload: true,
 })
 
 export const metadata: Metadata = {
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://cognispace.vercel.app"),
   title: {
-    default: "NeuroLearn",
-    template: "%s | NeuroLearn",
+    default: "CogniSpace",
+    template: "%s | CogniSpace",
   },
   description: "Învață în stilul tău preferat cu o aplicație adaptată nevoilor tale de învățare",
   keywords: ["învățare", "educație", "adaptiv", "personalizat", "lecții", "studiu", "open source", "impreuna"],
