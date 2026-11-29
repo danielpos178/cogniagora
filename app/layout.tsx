@@ -42,13 +42,13 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     locale: "ro_RO",
-    url: "https://neuro-learn.vercel.app/",
-    title: "NeuroLearn",
+    url: "https://cognispace.vercel.app/",
+    title: "CogniSpace",
     description: "Platformă educațională care te ajută să descoperi și să valorifici stilul tău unic de învățare",
-    siteName: "NeuroLearn",
+    siteName: "CogniSpace",
     images: [
       {
-        url: "/images/og-image.jpg",
+        url: "/og-image.jpg",
         width: 1200,
         height: 630,
         alt: "Aplicație de învățare interactivă",
