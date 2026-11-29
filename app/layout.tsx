@@ -57,26 +57,23 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "NeuroLearn",
+    title: "CogniSpace",
     description: "Platformă educațională care te ajută să descoperi și să valorifici stilul tău unic de învățare",
-    images: ["/images/og-image.jpg"],
+    images: ["/og-image.jpg"],
   },
   alternates: {
-    canonical: "https://neuro-learn.vercel.app/",
+    canonical: "https://cognispace.vercel.app/",
     languages: {
-      "ro-RO": "https://neuro-learn.vercel.app/",
+      "ro-RO": "https://cognispace.vercel.app/",
     },
-  },
-  verification: {
-    google: "verificare-google",
   },
   category: "education",
   appleWebApp: {
     capable: true,
-    title: "NeuroLearn",
+    title: "CogniSpace",
     statusBarStyle: "black-translucent",
   },
-  applicationName: "NeuroLearn",
+  applicationName: "CogniSpace",
 
   other: {
     "apple-mobile-web-app-capable": "yes",
