@@ -121,9 +121,14 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               <Toaster />
               {children}
             </BadgeNotificationProvider>
+
           </LoadingProvider>
+
         </ThemeProvider>
+
       </body>
+
     </html>
+
   )
 }
