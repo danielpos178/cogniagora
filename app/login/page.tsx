@@ -21,14 +21,14 @@ export default function Login() {
   const [error, setError] = useState<string | null>(null)
   const [loading, setLoading] = useState(false)
   const router = useRouter()
-  const supabase = createClient()
-  const { setIsLoading } = useLoading() // Add this line
+  const supabase = useMemo(() => createClient(), [])
+  const { setIsLoading } = useLoading()
 
   const handleSignIn = async (e: React.FormEvent) => {
     e.preventDefault()
     setLoading(true)
     setError(null)
-    setIsLoading(true) // Show global loading
+    setIsLoading(true)
 
     try {
       const { error } = await supabase.auth.signInWithPassword({
