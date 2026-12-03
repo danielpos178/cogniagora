@@ -55,18 +55,24 @@ export default function Login() {
       <div className="container flex items-center justify-center min-h-[calc(100vh-4rem)] py-12">
         <Card className="w-full max-w-md">
           <CardHeader>
-            <CardTitle className="text-2xl">Conectare</CardTitle>
+            <h1 className="text-2xl font-semibold leading-none tracking-tight">Conectare</h1>
+
             <CardDescription>Introduceți datele de conectare pentru a accesa contul dvs.</CardDescription>
+
           </CardHeader>
+
           <CardContent>
-            <form onSubmit={handleSignIn} className="space-y-4">
+            <form onSubmit={(e) => void handleSignIn(e)} className="space-y-4">
               {error && (
                 <Alert variant="destructive">
                   <AlertDescription>{error}</AlertDescription>
+
                 </Alert>
+
               )}
               <div className="space-y-2">
                 <Label htmlFor="email">Email</Label>
+
                 <Input
                   id="email"
                   type="email"
