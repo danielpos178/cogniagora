@@ -82,10 +82,20 @@ export default function Login() {
                   required
                 />
               </div>
+
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
                   <Label htmlFor="password">Parolă</Label>
+
+                  <Link
+                    href="/auth/forgot-password"
+                    className="text-xs text-accent hover:underline"
+                  >
+                    Ți-ai uitat parola?
+                  </Link>
+
                 </div>
+
                 <Input
                   id="password"
                   type="password"
