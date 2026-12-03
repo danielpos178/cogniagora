@@ -42,11 +42,11 @@ export default function Login() {
         router.push("/dashboard")
         router.refresh()
       }
-    } catch (error) {
+    } catch {
       setError("A apărut o eroare la conectare. Vă rugăm să încercați din nou.")
     } finally {
       setLoading(false)
-      setIsLoading(false) // Hide global loading
+      setIsLoading(false)
     }
   }
 
