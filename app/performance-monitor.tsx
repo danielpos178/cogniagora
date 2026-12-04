@@ -5,14 +5,13 @@ import { measurePagePerformance, optimizeResourceLoading } from "@/lib/utils/per
 
 export function PerformanceMonitor() {
   useEffect(() => {
-    // Măsurăm performanța paginii
+
     measurePagePerformance()
 
-    // Optimizăm încărcarea resurselor
     optimizeResourceLoading()
 
-    // Prefetch pentru paginile importante
-    if ("connection" in navigator && (navigator.connection as any)?.saveData !== true) {
+    const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection
+    if (connection?.saveData !== true) {
       const pagesToPrefetch = ["/dashboard", "/lectii", "/agenda", "/todo"]
 
       pagesToPrefetch.forEach((page) => {
