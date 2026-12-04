@@ -112,18 +112,27 @@ export default function Login() {
               >
                 {loading ? "Se conectează..." : "Conectare"}
               </Button>
+
             </form>
+
           </CardContent>
+
           <CardFooter className="flex flex-col items-center">
             <div className="text-sm text-muted-foreground">
               Nu ai un cont?{" "}
               <Link href="/register" className="text-accent hover:underline">
                 Înregistrează-te
               </Link>
+
             </div>
+
           </CardFooter>
+
         </Card>
+
       </div>
+
     </Layout>
+
   )
 }
