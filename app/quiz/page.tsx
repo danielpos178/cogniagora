@@ -94,7 +94,6 @@ export default function Quiz() {
       }
     })
 
-    // Find the learning style with the highest count
     let maxCount = 0
     let learningStyle = ""
 
