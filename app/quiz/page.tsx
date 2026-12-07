@@ -11,7 +11,6 @@ import Layout from "@/components/layout"
 import ProgressBar from "@/components/progress-bar"
 import { toast } from "@/components/ui/use-toast"
 
-// Learning style questions
 const questions = [
   {
     id: 1,
