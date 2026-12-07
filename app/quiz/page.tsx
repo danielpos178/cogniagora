@@ -168,7 +168,6 @@ export default function Quiz() {
 
     try {
       const result = calculateLearningStyle()
-      console.log("Calculated learning style:", result.style)
 
       const {
         data: { user },
