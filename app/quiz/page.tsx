@@ -65,9 +65,9 @@ export default function Quiz() {
   const [selectedOption, setSelectedOption] = useState<string | null>(null)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  const totalSteps = questions.length + 1 // Questions + results page
+  const totalSteps = questions.length
   const router = useRouter()
-  const supabase = createClient()
+  const supabase = useMemo(() => createClient(), [])
 
   const handleOptionSelect = (optionType: string) => {
     setSelectedOption(optionType)
