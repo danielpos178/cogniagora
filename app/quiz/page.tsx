@@ -223,15 +223,17 @@ export default function Quiz() {
     <Layout hideNavigation={true}>
       <div className="w-full max-w-3xl mx-auto p-4 py-12">
         <div className="flex justify-between items-center mb-6">
-          <h1 className="text-2xl font-bold">NeuroLearn - Stilul tău de învățare</h1>
+          <h1 className="text-2xl font-bold">CogniSpace - Stilul tău de învățare</h1>
+
         </div>
 
-        <Card className="border-2 dark:border-zinc-800">
+        <Card className="border-2 dark:border-primary/20">
           <CardContent className="p-6">
             {!isResultPage && (
               <div className="mb-8">
-                <ProgressBar currentStep={currentStep} totalSteps={totalSteps - 1} />
+                <ProgressBar currentStep={currentStep} totalSteps={totalSteps} />
               </div>
+
             )}
 
             <AnimatePresence mode="wait">
