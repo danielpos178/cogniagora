@@ -247,9 +247,10 @@ export default function Quiz() {
                 {isResultPage ? (
                   <div className="space-y-6">
                     <div className="flex justify-center mb-6">
-                      <div className="w-20 h-20 rounded-full bg-green-100 dark:bg-green-900 flex items-center justify-center">
-                        <CheckCircle className="w-10 h-10 text-green-600 dark:text-green-400" />
+                      <div className="w-20 h-20 rounded-full bg-royal-gold-100 dark:bg-royal-gold-900 flex items-center justify-center">
+                        <CheckCircle className="w-10 h-10 text-royal-gold-700 dark:text-royal-gold-400" />
                       </div>
+
                     </div>
 
                     {(() => {
