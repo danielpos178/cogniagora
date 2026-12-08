@@ -178,40 +178,36 @@ export default function Quiz() {
         throw new Error("Nu s-a putut obține utilizatorul curent")
       }
 
-      
-      const { error: upsertError } = await supabase
+      const { data: profile, error: updateError } = await supabase
         .from("profiles")
-        .upsert(
-          {
-            id: user.id,
-            learning_style: result.style,
-            updated_at: new Date().toISOString(),
-          },
-          {
-            onConflict: "id",
-            ignoreDuplicates: false, // we want update on conflict
-          },
-        )
-        // Because RLS may block returning rows, we disable returning
-        // to avoid “no rows returned” errors.
-        .select("*", { head: true })
+        .update({ learning_style: result.style })
+        .eq("id", user.id)
+        .select("id")
+        .maybeSingle()
 
-      if (upsertError) {
-        console.error("Error saving learning style:", upsertError)
-        setError("Nu s-a putut salva stilul de învățare. Vă rugăm să încercați din nou.")
-        return
+      if (updateError) {
+        throw updateError
       }
-      /* ------------------------------------------------------------------ */
 
-      // Show success toast
+      if (!profile) {
+        await supabase.rpc("ensure_my_profile")
+        const { error: retryError } = await supabase
+          .from("profiles")
+          .update({ learning_style: result.style })
+          .eq("id", user.id)
+        if (retryError) {
+          throw retryError
+        }
+      }
+
+      const styleLabel = result.style === "visual" ? "Vizual" : result.style === "auditory" ? "Auditiv" : result.style === "kinesthetic" ? "Kinestezic" : "Mixte"
+
       toast({
         title: "Stilul de învățare salvat",
-        description: `Stilul tău de învățare este ${result.style === "visual" ? "Vizual" : result.style === "auditory" ? "Auditiv" : "Kinestezic"}`,
+        description: `Stilul tău de învățare este ${styleLabel}`,
       })
 
-      // Explicitly redirect to dashboard
       router.push("/dashboard")
-      router.refresh()
     } catch (error) {
       console.error("Error:", error)
       setError("A apărut o eroare. Vă rugăm să încercați din nou.")
