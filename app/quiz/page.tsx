@@ -285,53 +285,79 @@ export default function Quiz() {
                                   <h3 className="capitalize font-medium">
                                     {style === "visual" ? "Vizual" : style === "auditory" ? "Auditiv" : "Kinestezic"}
                                   </h3>
+
                                   <div className="text-2xl font-bold">{count}</div>
+
                                 </div>
+
                               </div>
+
                             ))}
                           </div>
 
                           <div className="bg-muted p-4 rounded-lg">
                             <h3 className="font-bold mb-2">Sfaturi de învățare:</h3>
+
                             <ul className="list-disc pl-5 space-y-1">
                               {learningStyleInfo.tips.map((tip, index) => (
                                 <li key={index}>{tip}</li>
+
                               ))}
                             </ul>
+
                           </div>
 
                           {error && (
-                            <div className="bg-red-100 dark:bg-red-900 text-red-800 dark:text-red-200 p-4 rounded-lg mt-4">
+                            <div className="bg-destructive/10 text-destructive p-4 rounded-lg mt-4">
                               {error}
                             </div>
+
                           )}
 
                           <Button
+                            variant="outline"
+                            className="w-full mt-4"
+                            onClick={() => {
+                              setCurrentStep(currentStep - 1)
+                              setSelectedOption(answers[currentStep - 1] || null)
+                            }}
+                            disabled={loading}
+                          >
+                            Înapoi
+                          </Button>
+
+                          <Button
                             className="w-full mt-4 bg-accent hover:bg-accent/90 text-accent-foreground"
-                            onClick={saveResultsAndRedirect}
+                            onClick={() => void saveResultsAndRedirect()}
                             disabled={loading}
                           >
                             {loading ? (
                               <>
                                 <Loader2 className="mr-2 h-4 w-4 animate-spin" /> Se salvează...
                               </>
+
                             ) : (
                               "Continuă spre Dashboard"
                             )}
                           </Button>
+
                         </>
+
                       )
                     })()}
                   </div>
+
                 ) : (
                   <div>
                     <h2 className="text-xl font-bold mb-6">{questions[currentStep].question}</h2>
 
                     <div className="space-y-4 mb-8">
                       {questions[currentStep].options.map((option) => (
-                        <div
+                        <button
                           key={option.id}
-                          className={`p-4 rounded-lg border-2 cursor-pointer transition-all ${
+                          type="button"
+                          aria-pressed={selectedOption === option.type}
+                          className={`w-full text-left p-4 rounded-lg border-2 transition-all ${
                             selectedOption === option.type
                               ? "border-primary bg-primary/10"
                               : "border-muted hover:border-primary/50"
