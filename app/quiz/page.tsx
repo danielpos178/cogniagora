@@ -261,14 +261,16 @@ export default function Quiz() {
                         <>
                           <h2 className="text-2xl font-bold text-center mb-2">
                             Stilul tău de învățare: <span className="text-primary">{learningStyleInfo.title}</span>
+
                           </h2>
+
                           <p className="text-center mb-6">{learningStyleInfo.description}</p>
 
-                          {/* Quote added to quiz results */}
                           <div className="p-4 bg-primary/10 rounded-lg border border-primary/20 mb-6">
                             <p className="text-center italic font-medium">
-                              "Nu există un singur mod corect de a învăța - există doar modul care ți se potrivește!"
+                              &ldquo;Nu există un singur mod corect de a învăța - există doar modul care ți se potrivește!&rdquo;
                             </p>
+
                           </div>
 
                           <div className="grid grid-cols-3 gap-4 mb-8">
