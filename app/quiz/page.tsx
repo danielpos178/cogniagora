@@ -372,9 +372,13 @@ export default function Quiz() {
                             >
                               {selectedOption === option.type && <div className="w-3 h-3 rounded-full bg-primary" />}
                             </div>
+
                             <span>{option.text}</span>
+
                           </div>
-                        </div>
+
+                        </button>
+
                       ))}
                     </div>
 
