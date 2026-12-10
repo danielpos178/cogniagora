@@ -395,6 +395,7 @@ export default function Quiz() {
                       >
                         Înapoi
                       </Button>
+
                       <Button
                         onClick={handleContinue}
                         disabled={!selectedOption}
