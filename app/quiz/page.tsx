@@ -403,14 +403,23 @@ export default function Quiz() {
                       >
                         {isLastQuestion ? "Vezi rezultatele" : "Continuă"}
                       </Button>
+
                     </div>
+
                   </div>
+
                 )}
               </motion.div>
+
             </AnimatePresence>
+
           </CardContent>
+
         </Card>
+
       </div>
+
     </Layout>
+
   )
 }
