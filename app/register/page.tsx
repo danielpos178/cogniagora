@@ -53,6 +53,13 @@ export default function Register() {
         return
       }
 
+      if (password !== confirmPassword) {
+        setError("Parolele nu se potrivesc.")
+        setLoading(false)
+        setIsLoading(false)
+        return
+      }
+
       const fullName = `${firstName.trim()} ${lastName.trim()}`
 
       const {
