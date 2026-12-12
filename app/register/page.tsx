@@ -28,7 +28,7 @@ export default function Register() {
   const [loading, setLoading] = useState(false)
 
   const router = useRouter()
-  const supabase = createClient()
+  const supabase = useMemo(() => createClient(), [])
   const { setIsLoading } = useLoading()
 
   const handleSignUp = async (e: React.FormEvent) => {
