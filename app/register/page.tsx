@@ -38,7 +38,7 @@ export default function Register() {
     setIsLoading(true)
 
     try {
-      // Validare
+
       if (!firstName.trim() || !lastName.trim()) {
         setError("Numele și prenumele sunt obligatorii.")
         setLoading(false)
