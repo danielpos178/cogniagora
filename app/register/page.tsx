@@ -90,9 +90,7 @@ export default function Register() {
           return
         }
 
-        // The profile is automatically created by the Supabase database trigger 'handle_new_user'
-        // Since email confirmation is disabled, redirect directly to dashboard
-        router.push("/dashboard")
+        router.push("/quiz")
       }
     } catch (error) {
       console.error("Registration error:", error)
