@@ -82,7 +82,7 @@ export default function Register() {
         console.error("Signup error:", signUpError)
         setError(signUpError.message)
       } else if (user) {
-        // Prevent creating dummy profiles when Supabase returns a fake user due to email enumeration protection
+
         if (user.identities && user.identities.length === 0) {
           setError("Această adresă de email este deja înregistrată. Vă rugăm să vă conectați.")
           setLoading(false)
