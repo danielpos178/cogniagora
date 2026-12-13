@@ -110,21 +110,27 @@ export default function Register() {
           transition={{ duration: 0.5 }}
           className="w-full max-w-md"
         >
-          <Card className="border-2 dark:border-zinc-800">
+          <Card className="border-2 dark:border-primary/20">
               <CardHeader>
-                <CardTitle className="text-2xl">Înregistrare</CardTitle>
+                <h1 className="text-2xl font-semibold leading-none tracking-tight">Înregistrare</h1>
+
                 <CardDescription>Creați un cont nou pentru a începe călătoria de învățare.</CardDescription>
+
               </CardHeader>
+
               <CardContent>
-                <form onSubmit={handleSignUp} className="space-y-4">
+                <form onSubmit={(e) => void handleSignUp(e)} className="space-y-4">
                   {error && (
                     <Alert variant="destructive">
                       <AlertDescription>{error}</AlertDescription>
+
                     </Alert>
+
                   )}
 
                   <div className="space-y-2">
                     <Label htmlFor="userType">Tip utilizator</Label>
+
                     <RadioGroup
                       id="userType"
                       value={userType}
