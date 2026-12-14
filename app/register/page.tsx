@@ -142,19 +142,25 @@ export default function Register() {
                         <Label htmlFor="student" className="cursor-pointer">
                           Student
                         </Label>
+
                       </div>
+
                       <div className="flex items-center space-x-2">
                         <RadioGroupItem value="teacher" id="teacher" />
                         <Label htmlFor="teacher" className="cursor-pointer">
                           Profesor
                         </Label>
+
                       </div>
+
                     </RadioGroup>
+
                   </div>
 
                   <div className="grid grid-cols-2 gap-4">
                     <div className="space-y-2">
                       <Label htmlFor="firstName">Prenume *</Label>
+
                       <Input
                         id="firstName"
                         placeholder="Ion"
