@@ -170,8 +170,10 @@ export default function Register() {
                         className="border-2 focus:border-accent"
                       />
                     </div>
+
                     <div className="space-y-2">
                       <Label htmlFor="lastName">Nume *</Label>
+
                       <Input
                         id="lastName"
                         placeholder="Popescu"
