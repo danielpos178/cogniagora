@@ -183,9 +183,12 @@ export default function Register() {
                         className="border-2 focus:border-accent"
                       />
                     </div>
+
                   </div>
+
                   <div className="space-y-2">
                     <Label htmlFor="email">Email *</Label>
+
                     <Input
                       id="email"
                       type="email"
