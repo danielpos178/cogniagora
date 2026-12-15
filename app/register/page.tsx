@@ -234,19 +234,29 @@ export default function Register() {
                   >
                     {loading ? "Se înregistrează..." : "Înregistrare"}
                   </Button>
+
                 </form>
+
               </CardContent>
+
               <CardFooter className="flex flex-col items-center">
                 <div className="text-sm text-muted-foreground">
                   Ai deja un cont?{" "}
                   <Link href="/login" className="text-accent hover:underline">
                     Conectează-te
                   </Link>
+
                 </div>
+
               </CardFooter>
+
           </Card>
+
         </motion.div>
+
       </div>
+
     </Layout>
+
   )
 }
