@@ -213,6 +213,20 @@ export default function Register() {
                       className="border-2 focus:border-accent"
                     />
                   </div>
+
+                  <div className="space-y-2">
+                    <Label htmlFor="confirmPassword">Confirmă parola *</Label>
+
+                    <Input
+                      id="confirmPassword"
+                      type="password"
+                      value={confirmPassword}
+                      onChange={(e) => setConfirmPassword(e.target.value)}
+                      required
+                      className="border-2 focus:border-accent"
+                    />
+                  </div>
+
                   <Button
                     type="submit"
                     className="w-full bg-accent hover:bg-accent/90 text-accent-foreground"
