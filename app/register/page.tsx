@@ -199,8 +199,10 @@ export default function Register() {
                       className="border-2 focus:border-accent"
                     />
                   </div>
+
                   <div className="space-y-2">
                     <Label htmlFor="password">Parolă * (min. 6 caractere)</Label>
+
                     <Input
                       id="password"
                       type="password"
