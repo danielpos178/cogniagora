@@ -1,5 +1,5 @@
 // Service Worker pentru caching și funcționalitate offline
-const CACHE_NAME = "neurolearn-cache-v2"
+const CACHE_NAME = "cognispace-cache-v2"
 const OFFLINE_PAGE = "/offline.html"
 
 // Resurse care vor fi cache-uite pentru funcționalitate offline
