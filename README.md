@@ -239,20 +239,14 @@ Tipurile TypeScript ale schemei sunt în [`types/supabase.ts`](./types/supabase.
 
 ## CI/CD
 
-Un singur workflow GitHub Actions (`.github/workflows/ci.yml`) rulează la push pe `main` și la pull requesturi spre `main`:
+**CI** (`.github/workflows/ci.yml`) rulează la push pe `main` și la pull requesturi spre `main`: instalare `pnpm` (versiunea e fixată prin câmpul `packageManager`), lint, typecheck, teste unitare + contracte, build (cu cache `.next/cache`), apoi teste e2e Playwright pe serverul de producție. Workflow-ul folosește doar valori dummy pentru build și e2e; variabilele reale trăiesc în Vercel.
 
-1. **CI** — instalare `pnpm` (versiunea e fixată prin câmpul `packageManager`), lint, typecheck, teste unitare + contracte, build (cu cache `.next/cache`), apoi teste e2e Playwright pe serverul de producție
-2. **Deploy (doar la push pe `main`, după CI verde)** — deploy pe **Vercel** prin CLI (`vercel pull/build/deploy --prebuilt --prod`)
+**Deploy-ul se face din Vercel** (Git integration): conectează repository-ul în Vercel (*Add New → Project → Import*) și setează variabilele de mediu în *Project → Settings → Environment Variables* (`NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `NEXT_PUBLIC_SITE_URL`). Din acel moment:
 
-Pentru deploy sunt necesare trei secrete în repository settings (din Vercel: *Account Settings* pentru org/token, *Project Settings* pentru project id):
+- push pe `main` → deployment de **producție** automat
+- pull requesturi → **preview deployments** cu URL propriu, comentate în PR
 
-| Secret | Unde îl găsești |
-|--------|-----------------|
-| `VERCEL_TOKEN` | Vercel → Account Settings → Tokens |
-| `VERCEL_ORG_ID` | Vercel → Account Settings |
-| `VERCEL_PROJECT_ID` | Vercel → Project Settings → General |
-
-Variabilele de mediu reale (Supabase etc.) nu stau în GitHub: se configurează în Vercel (*Project → Settings → Environment Variables*); workflow-ul folosește doar valori dummy pentru build și e2e.
+Nu sunt necesare secrete GitHub pentru deploy. Dacă vrei ca deploy-ul de producție să aștepte CI verde înainte de publicare, activează în Vercel (*Project → Settings → Git*) opțiunea care blochează deployment-urile până trec status checks-urile de pe GitHub.
 
 ---
 
