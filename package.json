@@ -51,7 +51,7 @@
     "vaul": "latest"
   },
   "devDependencies": {
-    "@eslint/js": "^9.x",
+    "@eslint/js": "^10.x",
     "@playwright/test": "^1.66.1",
     "@tailwindcss/postcss": "^4.3.5",
     "@testing-library/jest-dom": "^8.0.0",
