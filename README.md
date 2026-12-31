@@ -82,8 +82,8 @@
 
 1. Clonează repository-ul:
    ```bash
-   git clone https://github.com/danielpos178/cognispace.git
-   cd cognispace
+   git clone https://github.com/danielpos178/cogniagora.git
+   cd cogniagora
    ```
 
 2. Instalează dependențele:

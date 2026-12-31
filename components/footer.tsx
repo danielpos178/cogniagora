@@ -23,7 +23,7 @@ export function Footer() {
           <GoogleTranslateWidget />
 
           <Link
-            href="https://github.com/danielpos178/cognispace"
+            href="https://github.com/danielpos178/cogniagora"
             className="text-muted-foreground hover:text-foreground transition-colors"
             target="_blank"
             rel="noopener noreferrer"
