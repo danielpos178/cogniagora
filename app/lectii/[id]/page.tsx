@@ -28,7 +28,7 @@ export async function generateMetadata({ params }: LessonPageProps): Promise<Met
   }
 
   return {
-    title: `${lesson.title} | CogniSpace`,
+    title: `${lesson.title} | CogniAgora`,
     description: lesson.description,
   }
 }

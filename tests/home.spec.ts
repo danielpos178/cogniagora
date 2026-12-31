@@ -5,11 +5,11 @@ test.beforeEach(async ({ page }) => {
 });
 
 test('home page loads with correct title', async ({ page }) => {
-  await expect(page).toHaveTitle('CogniSpace');
+  await expect(page).toHaveTitle('CogniAgora');
 });
 
 test('hero section displays main heading', async ({ page }) => {
-  await expect(page.getByRole('heading', { name: 'CogniSpace', level: 1 })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'CogniAgora', level: 1 })).toBeVisible();
 });
 
 test('"Înregistrează-te gratuit" button navigates to /register', async ({ page }) => {

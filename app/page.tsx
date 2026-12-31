@@ -204,7 +204,7 @@ export default function Home() {
             </section>
 
             <section aria-labelledby="cui-se-adreseaza">
-              <SectionHeading>Cui se adresează CogniSpace?</SectionHeading>
+              <SectionHeading>Cui se adresează CogniAgora?</SectionHeading>
 
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6">
                 {AUDIENCES.map((item) => (

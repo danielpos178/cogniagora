@@ -18,10 +18,10 @@ const inter = Inter({
 })
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://cognispace.vercel.app"),
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://cogniagora.vercel.app"),
   title: {
-    default: "CogniSpace",
-    template: "%s | CogniSpace",
+    default: "CogniAgora",
+    template: "%s | CogniAgora",
   },
   description: "Învață în stilul tău preferat cu o aplicație adaptată nevoilor tale de învățare",
   keywords: ["învățare", "educație", "adaptiv", "personalizat", "lecții", "studiu", "open source", "impreuna"],
@@ -42,10 +42,10 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     locale: "ro_RO",
-    url: "https://cognispace.vercel.app/",
-    title: "CogniSpace",
+    url: "https://cogniagora.vercel.app/",
+    title: "CogniAgora",
     description: "Platformă educațională care te ajută să descoperi și să valorifici stilul tău unic de învățare",
-    siteName: "CogniSpace",
+    siteName: "CogniAgora",
     images: [
       {
         url: "/og-image.jpg",
@@ -57,23 +57,23 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "CogniSpace",
+    title: "CogniAgora",
     description: "Platformă educațională care te ajută să descoperi și să valorifici stilul tău unic de învățare",
     images: ["/og-image.jpg"],
   },
   alternates: {
-    canonical: "https://cognispace.vercel.app/",
+    canonical: "https://cogniagora.vercel.app/",
     languages: {
-      "ro-RO": "https://cognispace.vercel.app/",
+      "ro-RO": "https://cogniagora.vercel.app/",
     },
   },
   category: "education",
   appleWebApp: {
     capable: true,
-    title: "CogniSpace",
+    title: "CogniAgora",
     statusBarStyle: "black-translucent",
   },
-  applicationName: "CogniSpace",
+  applicationName: "CogniAgora",
 
   other: {
     "apple-mobile-web-app-capable": "yes",
@@ -101,7 +101,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <link rel="apple-touch-icon" href="/icons/icon-192x192.png" />
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-        <meta name="apple-mobile-web-app-title" content="CogniSpace" />
+        <meta name="apple-mobile-web-app-title" content="CogniAgora" />
 
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />

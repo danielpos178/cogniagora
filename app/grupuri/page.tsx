@@ -146,7 +146,7 @@ async function fetchGrupuriData(): Promise<GrupuriData> {
 }
 
 export const metadata = {
-  title: "Grupuri de studiu | CogniSpace",
+  title: "Grupuri de studiu | CogniAgora",
   description:
     "Învață împreună, colaborează la proiecte și atinge obiectivele alături de comunitate.",
 }

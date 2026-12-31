@@ -112,7 +112,7 @@ export function BadgeUnlockPopup({
   const handleShare = (platform: "twitter" | "facebook" | "linkedin") => {
     if (!badge) return
 
-    const text = encodeURIComponent(`Am deblocat insigna "${badge.name}"! ${badge.description || ''} #CogniSpace`)
+    const text = encodeURIComponent(`Am deblocat insigna "${badge.name}"! ${badge.description || ''} #CogniAgora`)
     const url = encodeURIComponent(window.location.origin)
 
     let shareUrl = ""
@@ -134,7 +134,7 @@ export function BadgeUnlockPopup({
   const copyToClipboard = () => {
     if (!badge) return
 
-    navigator.clipboard.writeText(`Am deblocat insigna "${badge.name}"! ${badge.description || ''} #CogniSpace`).then(
+    navigator.clipboard.writeText(`Am deblocat insigna "${badge.name}"! ${badge.description || ''} #CogniAgora`).then(
       () => {
         setCopied(true)
         setTimeout(() => setCopied(false), 2000)

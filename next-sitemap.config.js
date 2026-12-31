@@ -1,6 +1,6 @@
 
 module.exports = {
-  siteUrl: process.env.SITE_URL || "https://cognispace.vercel.app",
+  siteUrl: process.env.SITE_URL || "https://cogniagora.vercel.app",
   generateRobotsTxt: true,
   robotsTxtOptions: {
     policies: [
@@ -10,7 +10,7 @@ module.exports = {
         disallow: ["/api/*", "/admin/*", "/setari/*"],
       },
     ],
-    additionalSitemaps: ["https://cognispace.vercel.app/sitemap-lessons.xml"],
+    additionalSitemaps: ["https://cogniagora.vercel.app/sitemap-lessons.xml"],
   },
   exclude: ["/api/*", "/admin/*", "/server-sitemap.xml"],
   generateIndexSitemap: true,

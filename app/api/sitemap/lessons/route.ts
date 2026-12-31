@@ -14,7 +14,7 @@ export async function GET() {
       return NextResponse.json({ error: "Nu s-au putut obține lecțiile" }, { status: 500 })
     }
 
-    const baseUrl = process.env.SITE_URL || "https://cognispace.vercel.app"
+    const baseUrl = process.env.SITE_URL || "https://cogniagora.vercel.app"
 
     const xml = `<?xml version="1.0" encoding="UTF-8"?>
     <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">

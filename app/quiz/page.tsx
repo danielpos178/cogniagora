@@ -223,7 +223,7 @@ export default function Quiz() {
     <Layout hideNavigation={true}>
       <div className="w-full max-w-3xl mx-auto p-4 py-12">
         <div className="flex justify-between items-center mb-6">
-          <h1 className="text-2xl font-bold">CogniSpace - Stilul tău de învățare</h1>
+          <h1 className="text-2xl font-bold">CogniAgora - Stilul tău de învățare</h1>
 
         </div>
 

@@ -17,13 +17,13 @@ export default function TermsPage() {
 
           <CardContent className="prose dark:prose-invert max-w-none">
             <p>
-              Bine ați venit la CogniSpace. Acești Termeni și Condiții guvernează utilizarea platformei CogniSpace,
+              Bine ați venit la CogniAgora. Acești Termeni și Condiții guvernează utilizarea platformei CogniAgora,
               inclusiv toate serviciile și funcționalitățile asociate. Prin accesarea sau utilizarea platformei noastre,
               sunteți de acord să respectați acești termeni. Vă rugăm să îi citiți cu atenție.
             </p>
 
             <p>
-              CogniSpace este o platformă educațională concepută pentru a ajuta utilizatorii să-și îmbunătățească
+              CogniAgora este o platformă educațională concepută pentru a ajuta utilizatorii să-și îmbunătățească
               abilitățile de învățare prin metode personalizate bazate pe stilurile individuale de învățare.
             </p>
 
@@ -39,7 +39,7 @@ export default function TermsPage() {
 
           <CardContent className="prose dark:prose-invert max-w-none">
             <p>
-              Pentru a utiliza CogniSpace, trebuie să aveți cel puțin 13 ani. Dacă aveți între 13 și 18 ani, trebuie să
+              Pentru a utiliza CogniAgora, trebuie să aveți cel puțin 13 ani. Dacă aveți între 13 și 18 ani, trebuie să
               aveți permisiunea unui părinte sau tutore legal pentru a utiliza serviciile noastre.
             </p>
 
@@ -67,7 +67,7 @@ export default function TermsPage() {
 
             <p>
               Vă angajați să ne notificați imediat cu privire la orice utilizare neautorizată a contului dvs. sau orice
-              altă încălcare a securității. CogniSpace nu va fi responsabilă pentru pierderile cauzate de utilizarea
+              altă încălcare a securității. CogniAgora nu va fi responsabilă pentru pierderile cauzate de utilizarea
               neautorizată a contului dvs.
             </p>
 
@@ -83,8 +83,8 @@ export default function TermsPage() {
 
           <CardContent className="prose dark:prose-invert max-w-none">
             <p>
-              Conținutul disponibil pe CogniSpace, inclusiv dar fără a se limita la text, grafice, logo-uri, imagini,
-              clipuri audio, videoclipuri, software și alte materiale, este proprietatea CogniSpace sau a
+              Conținutul disponibil pe CogniAgora, inclusiv dar fără a se limita la text, grafice, logo-uri, imagini,
+              clipuri audio, videoclipuri, software și alte materiale, este proprietatea CogniAgora sau a
               licențiatorilor săi și este protejat de legile privind drepturile de autor și alte legi privind
               proprietatea intelectuală.
             </p>
@@ -105,7 +105,7 @@ export default function TermsPage() {
           </CardHeader>
 
           <CardContent className="prose dark:prose-invert max-w-none">
-            <p>Când utilizați CogniSpace, sunteți de acord să nu:</p>
+            <p>Când utilizați CogniAgora, sunteți de acord să nu:</p>
 
             <ul>
               <li>Încălcați acești Termeni și Condiții sau orice legi aplicabile</li>
@@ -139,7 +139,7 @@ export default function TermsPage() {
 
           <CardContent className="prose dark:prose-invert max-w-none">
             <p>
-              În măsura maximă permisă de lege, CogniSpace nu va fi responsabilă pentru daune indirecte, incidentale,
+              În măsura maximă permisă de lege, CogniAgora nu va fi responsabilă pentru daune indirecte, incidentale,
               speciale, consecvente sau punitive, inclusiv pierderea profitului, datelor sau utilizării, rezultate din
               sau în legătură cu utilizarea sau incapacitatea de a utiliza serviciul.
             </p>
@@ -179,7 +179,7 @@ export default function TermsPage() {
           <CardContent className="prose dark:prose-invert max-w-none">
             <p>
               Dacă aveți întrebări sau preocupări cu privire la acești Termeni și Condiții, vă rugăm să ne contactați la
-              adresa de email: legal@cognispace.ro
+              adresa de email: legal@cogniagora.ro
             </p>
 
           </CardContent>

@@ -30,7 +30,7 @@ export function LoadingSplash() {
           transition={{ delay: 0.3 }}
           className="mt-4 text-xl font-bold"
         >
-          CogniSpace
+          CogniAgora
         </motion.h2>
 
         <motion.p

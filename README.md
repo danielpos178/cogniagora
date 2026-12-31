@@ -1,4 +1,4 @@
-# CogniSpace
+# CogniAgora
 
 <p align="center">
   <a href="https://www.gnu.org/licenses/gpl-3.0">
@@ -14,7 +14,7 @@
 </p>
 
 <p align="center">
-  <strong>CogniSpace</strong> este o platformă educațională modernă, centrată pe autocunoaștere și învățare eficientă. Utilizatorii își descoperă stilul propriu de învățare (vizual, auditiv, kinestezic) și învață prin lecții adaptate, grupuri de studiu, sesiuni live programate și instrumente de concentrare.
+  <strong>CogniAgora</strong> este o platformă educațională modernă, centrată pe autocunoaștere și învățare eficientă. Utilizatorii își descoperă stilul propriu de învățare (vizual, auditiv, kinestezic) și învață prin lecții adaptate, grupuri de studiu, sesiuni live programate și instrumente de concentrare.
 </p>
 
 ---
@@ -157,7 +157,7 @@ pnpm run test:e2e
 ## Structură proiect
 
 ```
-cognispace/
+cogniagora/
 ├── app/                    # App Router (Next.js 16)
 │   ├── api/                # Route handlers (groups, lessons, live-sessions, admin…)
 │   ├── dashboard/          # Panou principal utilizator

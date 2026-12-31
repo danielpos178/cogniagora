@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://cognispace.vercel.app/sitemap.xml
+Sitemap: https://cogniagora.vercel.app/sitemap.xml

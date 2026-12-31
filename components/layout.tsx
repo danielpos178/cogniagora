@@ -65,7 +65,7 @@ function Header({ hideNavigation }: { hideNavigation?: boolean }) {
               <LogoSvg className="h-5 w-5 text-primary-foreground" />
             </div>
 
-            <span className="font-bold text-xl hidden md:inline-block">CogniSpace</span>
+            <span className="font-bold text-xl hidden md:inline-block">CogniAgora</span>
 
           </Link>
 

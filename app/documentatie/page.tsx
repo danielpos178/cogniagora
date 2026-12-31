@@ -14,7 +14,7 @@ export default function DocumentationPage() {
         </div>
 
         <p className="text-muted-foreground mb-8">
-          Documentație tehnică actualizată pentru starea curentă a platformei CogniSpace
+          Documentație tehnică actualizată pentru starea curentă a platformei CogniAgora
         </p>
 
         <Tabs defaultValue="architecture" className="space-y-4">
@@ -41,7 +41,7 @@ export default function DocumentationPage() {
                   <h3>Prezentare generală</h3>
 
                   <p>
-                    CogniSpace este o platformă educațională modernă construită cu <strong>Next.js 16 (App Router)</strong>, React 19 și TypeScript. Utilizează randare hibridă (SSR/CSR), randare reactivă și Supabase pentru backend, autentificare, stocare și baze de date PostgreSQL.
+                    CogniAgora este o platformă educațională modernă construită cu <strong>Next.js 16 (App Router)</strong>, React 19 și TypeScript. Utilizează randare hibridă (SSR/CSR), randare reactivă și Supabase pentru backend, autentificare, stocare și baze de date PostgreSQL.
                   </p>
 
                   <h3>Structura proiectului</h3>
