@@ -166,7 +166,7 @@ export default function Home() {
             </div>
 
             <h1 className="text-4xl md:text-5xl font-bold tracking-tight mb-4">
-              Cogni<span className="text-primary">Space</span>
+              Cogni<span className="text-primary">Agora</span>
 
             </h1>
 
